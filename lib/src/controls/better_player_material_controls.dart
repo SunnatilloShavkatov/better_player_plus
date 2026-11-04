@@ -141,7 +141,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
             if (_controlsConfiguration.enableRetry)
               TextButton(
                 onPressed: () {
-                  unawaited(_betterPlayerController!.retryDataSource());
+                  runPlayerAction(_betterPlayerController!.retryDataSource);
                 },
                 child: Text(
                   _betterPlayerController!.translations.generalRetry,
