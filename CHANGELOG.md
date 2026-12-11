@@ -1,3 +1,17 @@
+## 2.2.0
+
+**Fixes**
+
+* `VideoPlayerController` no longer throws `Bad state: Future already completed` when a repeated `initialized` event arrives for the same data source (#145)
+* Cupertino controls: tapping the mute button before a video value is available no longer throws a null check error (#149)
+* Retry and quality change started from the controls no longer produce uncaught async errors when the new source fails (#150)
+* iOS: automatic Picture in Picture is only armed when `enablePip` is true, so `enablePip: false` no longer opens a PiP window when the app goes to the background (#152)
+* A listener can now remove listeners or dispose the controller during an event without a `Concurrent modification during iteration` error (#160)
+
+**Maintenance**
+
+* Removed unnecessary `avoid_positional_boolean_parameters` ignore comments and replaced the deprecated `GlobalMaterialLocalizations` import in the example app
+
 ## 2.1.0
 
 **Breaking changes**

@@ -431,7 +431,6 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   /// Sets whether or not the video should loop after playing once. See also
   /// [VideoPlayerValue.isLooping].
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   Future<void> setLooping(bool looping) async {
     value = value.copyWith(isLooping: looping);
     await _applyLooping();
@@ -643,7 +642,6 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   }
 
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void setMixWithOthers(bool mixWithOthers) {
     unawaited(_videoPlayerPlatform.setMixWithOthers(_textureId, mixWithOthers));
   }

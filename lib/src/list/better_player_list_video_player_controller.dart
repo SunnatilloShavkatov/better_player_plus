@@ -29,7 +29,6 @@ class BetterPlayerListVideoPlayerController {
   }
 
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void setMixWithOthers(bool mixWithOthers) {
     innerBetterPlayerController?.setMixWithOthers(mixWithOthers);
   }

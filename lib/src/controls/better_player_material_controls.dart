@@ -18,7 +18,6 @@ class BetterPlayerMaterialControls extends StatefulWidget {
 
   ///Callback used to send information if player bar is hidden or not
   // Matches the public customControlsBuilder visibility callback type.
-  // ignore: avoid_positional_boolean_parameters
   final void Function(bool visbility) onControlsVisibilityChanged;
 
   ///Controls config

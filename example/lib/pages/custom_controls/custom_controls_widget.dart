@@ -7,7 +7,6 @@ class CustomControlsWidget extends StatefulWidget {
   const CustomControlsWidget({super.key, this.controller, this.onControlsVisibilityChanged});
   final BetterPlayerController? controller;
   // The callback type is fixed by BetterPlayerControlsConfiguration.customControlsBuilder.
-  // ignore: avoid_positional_boolean_parameters
   final void Function(bool visibility)? onControlsVisibilityChanged;
 
   @override

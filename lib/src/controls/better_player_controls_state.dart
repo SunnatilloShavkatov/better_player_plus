@@ -494,7 +494,6 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
 
   ///Called when player controls visibility should be changed.
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void changePlayerControlsNotVisible(bool notVisible) {
     if (!mounted) {
       return;

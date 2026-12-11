@@ -605,7 +605,6 @@ class BetterPlayerController {
 
   ///Enables/disables looping (infinity playback) mode.
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   Future<void> setLooping(bool looping) async {
     if (videoPlayerController == null) {
       throw StateError('The data source has not been initialized');
@@ -700,14 +699,12 @@ class BetterPlayerController {
 
   ///Show or hide controls manually
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void setControlsVisibility(bool isVisible) {
     _controlsVisibilityStreamController.add(isVisible);
   }
 
   ///Enable/disable controls (when enabled = false, controls will be always hidden)
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void setControlsEnabled(bool enabled) {
     if (!enabled) {
       _controlsVisibilityStreamController.add(false);
@@ -718,7 +715,6 @@ class BetterPlayerController {
   ///Internal method, used to trigger CONTROLS_VISIBLE or CONTROLS_HIDDEN event
   ///once controls state changed.
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void toggleControlsVisibility(bool isVisible) {
     _postEvent(
       isVisible
@@ -1149,7 +1145,6 @@ class BetterPlayerController {
 
   ///Setup controls always visible mode
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void setControlsAlwaysVisible(bool controlsAlwaysVisible) {
     _controlsAlwaysVisible = controlsAlwaysVisible;
     _controlsVisibilityStreamController.add(controlsAlwaysVisible);
@@ -1183,7 +1178,6 @@ class BetterPlayerController {
 
   ///Enable or disable audio mixing with other sound within device.
   // Public API kept positional to avoid a breaking change for package users.
-  // ignore: avoid_positional_boolean_parameters
   void setMixWithOthers(bool mixWithOthers) {
     if (videoPlayerController == null) {
       throw StateError('The data source has not been initialized');
