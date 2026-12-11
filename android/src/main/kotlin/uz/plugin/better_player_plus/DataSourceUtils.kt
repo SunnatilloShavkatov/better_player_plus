@@ -1,4 +1,4 @@
-package uz.shs.better_player_plus
+package uz.plugin.better_player_plus
 
 import android.net.Uri
 import androidx.media3.common.util.UnstableApi

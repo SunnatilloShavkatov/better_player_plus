@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "uz.shs.better_player_example"
+    namespace = "uz.plugin.better_player_example"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
 
@@ -16,7 +16,7 @@ android {
     sourceSets["main"].java.srcDirs("src/main/kotlin")
 
     defaultConfig {
-        applicationId = "uz.shs.better_player_example"
+        applicationId = "uz.plugin.better_player_example"
         minSdk = 24
         targetSdk = 36
         multiDexEnabled = true

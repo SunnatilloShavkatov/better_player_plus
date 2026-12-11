@@ -8,7 +8,7 @@ if (agpMajor < 9) {
     apply(plugin = "org.jetbrains.kotlin.android")
 }
 
-group = "uz.shs.better_player_plus"
+group = "uz.plugin.better_player_plus"
 version = "2.1.0"
 
 val lifecycleVersion = "2.9.4"
@@ -34,7 +34,7 @@ allprojects {
 }
 
 android {
-    namespace = "uz.shs.better_player_plus"
+    namespace = "uz.plugin.better_player_plus"
     compileSdk = 36
 
     defaultConfig {

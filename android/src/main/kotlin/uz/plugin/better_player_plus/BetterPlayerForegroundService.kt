@@ -1,4 +1,4 @@
-package uz.shs.better_player_plus
+package uz.plugin.better_player_plus
 
 import android.app.Notification
 import android.app.NotificationChannel

@@ -1,4 +1,4 @@
-package uz.shs.better_player_example
+package uz.plugin.better_player_example
 
 import android.content.Intent
 import android.os.Build

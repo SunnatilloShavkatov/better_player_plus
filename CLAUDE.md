@@ -6,7 +6,7 @@
 
 - **Dart Plugin (`lib/`)**: Public API, player controllers (`BetterPlayerController`), configuration objects, UI components, subtitles, and notification listeners.
 - **Android Plugin (`android/`)**:
-  - Namespace: `uz.shs.better_player_plus`
+  - Namespace: `uz.plugin.better_player_plus`
   - Engine: AndroidX Media3 (`1.11.0`)
   - Target/Compile SDK: `compileSdk = 36`, `minSdk = 24`
   - Compatibility: Java 17 (`sourceCompatibility` & `targetCompatibility = JavaVersion.VERSION_17`, `JvmTarget.JVM_17`)

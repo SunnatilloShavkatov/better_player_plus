@@ -29,7 +29,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: uz.shs.better_player_plus
+        package: uz.plugin.better_player_plus
         pluginClass: BetterPlayerPlugin
       ios:
         pluginClass: BetterPlayerPlugin

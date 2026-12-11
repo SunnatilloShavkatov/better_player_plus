@@ -20,7 +20,7 @@ Use this skill when modifying player lifecycle code or investigating issue repor
    - Are player-level notifications (e.g. `AVPlayerItemDidPlayToEndTime`) removed without removing global app lifecycle observers?
    - Does `deinit` clean up `NotificationCenter.default.removeObserver(self)`?
 
-## Android Checklist (`android/src/main/kotlin/uz/shs/better_player_plus/`)
+## Android Checklist (`android/src/main/kotlin/uz/plugin/better_player_plus/`)
 1. **Media3 Player Lifecycle**:
    - Is `player.release()` called when disposing?
    - Are time-update handlers/runnables (`handler.removeCallbacksAndMessages(null)`) cancelled?
