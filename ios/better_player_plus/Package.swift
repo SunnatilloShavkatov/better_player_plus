@@ -13,8 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        // Pinned to 6.x to match the CocoaPods dependency (Cache 7.x is not
-        // published on CocoaPods) and the Storage initializer without fileManager.
+        // Pinned to 6.x: the code uses the Storage initializer without fileManager.
         .package(url: "https://github.com/hyperoslo/Cache.git", "6.0.0"..<"7.0.0"),
     ],
     targets: [
@@ -39,10 +38,6 @@ let package = Package(
                 .target(name: "GCDWebServer"),
                 .target(name: "PINCache"),
                 .target(name: "HLSCachingReverseProxyServer"),
-            ],
-            exclude: [
-                "BetterPlayerPlugin.h",
-                "BetterPlayerPlugin.m",
             ],
             resources: [
                 .process("PrivacyInfo.xcprivacy"),

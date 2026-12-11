@@ -22,6 +22,6 @@ paths:
    - Never unregister `UIApplication.didEnterBackgroundNotification` when merely ending a video or looping.
    - Always remove all observers in `deinit`.
 
-4. **CocoaPods & Podspec**:
-   - Keep `ios/better_player_plus.podspec` version synchronized with `pubspec.yaml` (`s.version = 'X.Y.Z'`).
-   - Do NOT include conflicting Objective-C headers alongside Swift headers (e.g., exclude `BetterPlayerPlugin.{h,m}` if using Swift-generated headers).
+4. **Swift Package Manager only**:
+   - The plugin ships no podspec; do not re-add CocoaPods files. Dependencies, resources (`PrivacyInfo.xcprivacy`) and the iOS 15.0 platform live in `ios/better_player_plus/Package.swift`.
+   - Do NOT add Objective-C headers alongside the Swift sources.

@@ -15,8 +15,8 @@ Detailed Claude Code conventions and scoped rules are also documented in `CLAUDE
 - **iOS Plugin (`ios/`)**:
   - Engine: Native AVPlayer, AVPlayerViewController, AVPlayerItem
   - Written in: Swift (`ios/better_player_plus/Sources/better_player_plus/`)
-  - Podspec: `ios/better_player_plus.podspec`
-  - Third-party: `Cache ~> 6.0.0`
+  - Swift Package Manager only (no CocoaPods): `ios/better_player_plus/Package.swift`
+  - Third-party: `Cache` 6.x (`"6.0.0"..<"7.0.0"`)
 - **Example App (`example/`)**:
   - Demo application showcasing configurations, caching, playlists, and player features.
 
@@ -24,12 +24,11 @@ Detailed Claude Code conventions and scoped rules are also documented in `CLAUDE
 
 ## ⚠️ Non-Negotiable Rules
 
-### 1. Synchronized 3-File Versioning
-Whenever the plugin version is updated, you **MUST** update all 3 files to the exact same version string, and document the changes in `CHANGELOG.md`:
+### 1. Synchronized 2-File Versioning
+Whenever the plugin version is updated, you **MUST** update both files to the exact same version string, and document the changes in `CHANGELOG.md`:
 1. `pubspec.yaml` -> `version: X.Y.Z`
 2. `android/build.gradle.kts` -> `version = "X.Y.Z"`
-3. `ios/better_player_plus.podspec` -> `s.version = 'X.Y.Z'`
-4. `CHANGELOG.md` -> Add `## X.Y.Z` section detailing the changes.
+3. `CHANGELOG.md` -> Add `## X.Y.Z` section detailing the changes.
 
 *Verification command*: `bash .claude/hooks/check-versions.sh`
 
@@ -67,7 +66,7 @@ In `android/build.gradle.kts`:
 ## 🛠 Standard Commands
 
 ```bash
-# Check version consistency across pubspec, gradle, and podspec
+# Check version consistency across pubspec and gradle
 bash .claude/hooks/check-versions.sh
 
 # Run static analysis
