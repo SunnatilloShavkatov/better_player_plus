@@ -595,7 +595,7 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
             if (_controlsConfiguration.enableRetry)
               TextButton(
                 onPressed: () {
-                  unawaited(_betterPlayerController!.retryDataSource());
+                  runPlayerAction(_betterPlayerController!.retryDataSource);
                 },
                 child: Text(
                   _betterPlayerController!.translations.generalRetry,
