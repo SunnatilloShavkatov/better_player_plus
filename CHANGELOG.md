@@ -1,3 +1,19 @@
+## Unreleased
+
+**Fixes**
+
+* iOS: `clearCache`, `preCache` and `stopPreCache` no longer throw `MissingPluginException`; they are handled before the player lookup, as on Android (#144)
+* Material and Cupertino controls no longer call `setState` after dispose when the fullscreen button is pressed twice quickly (#146)
+* Progress bar can seek back to 0:00; dragging past the left edge now seeks to the start (Material and Cupertino) (#147)
+* Position and duration labels use tabular figures, so the controls no longer jitter while the time changes (#148)
+* iOS: the stall check no longer loops and freezes the app when AVPlayer refuses to resume with a full buffer; after 3 attempts the player is paused (#153)
+* HLS: an empty or non-200 master playlist is rejected instead of throwing `RangeError` (#157)
+* iOS: restoring from Picture in Picture waits until the player view is on screen and always completes, so the PiP window no longer flies onto nothing or hangs (#159)
+
+**Changes**
+
+* Added tests for seeking to the start with the progress bar and for an empty HLS master playlist
+
 ## 2.0.1
 
 **Fixes**
