@@ -461,8 +461,9 @@ class BetterPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
 
     private fun enablePictureInPicture(player: BetterPlayer) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val currentActivity = activity ?: return
             player.setupMediaSession(flutterState!!.applicationContext)
-            activity!!.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(
+            currentActivity.enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(
                 Rational(16, 9)
             ).build())
             startPictureInPictureListenerTimer(player)
@@ -472,7 +473,7 @@ class BetterPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
 
     private fun disablePictureInPicture(player: BetterPlayer) {
         stopPipHandler()
-        activity!!.moveTaskToBack(false)
+        activity?.moveTaskToBack(false)
         player.onPictureInPictureStatusChanged(false)
         player.disposeMediaSession()
     }
@@ -480,7 +481,8 @@ class BetterPlayerPlugin : FlutterPlugin, ActivityAware, MethodCallHandler {
     private fun startPictureInPictureListenerTimer(player: BetterPlayer) {
         pipHandler = Handler(Looper.getMainLooper())
         pipRunnable = Runnable {
-            if (activity!!.isInPictureInPictureMode) {
+            val currentActivity = activity
+            if (currentActivity != null && currentActivity.isInPictureInPictureMode) {
                 pipHandler!!.postDelayed(pipRunnable!!, 100)
             } else {
                 player.onPictureInPictureStatusChanged(false)

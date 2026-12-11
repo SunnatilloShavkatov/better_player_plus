@@ -151,20 +151,23 @@ public class BetterPlayerPlugin: NSObject, FlutterPlugin, FlutterPlatformViewFac
                 nowPlayingInfo[MPMediaItemPropertyArtwork] = artwork
                 MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
             } else {
-                DispatchQueue.global(qos: .default).async { [weak self] in
-                    guard let self = self else { return }
+                DispatchQueue.global(qos: .default).async {
                     var tempImage: UIImage?
                     if imageUrl.contains("http") {
                         if let url = URL(string: imageUrl), let data = try? Data(contentsOf: url) { tempImage = UIImage(data: data) }
                     } else {
                         tempImage = UIImage(contentsOfFile: imageUrl)
                     }
-                    if let image = tempImage {
-                        let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
-                        self.artworkImageDict[key] = artwork
-                        nowPlayingInfo[MPMediaItemPropertyArtwork] = artwork
+                    // Only the download runs off the main thread; shared state is mutated on main.
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self = self else { return }
+                        if let image = tempImage {
+                            let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+                            self.artworkImageDict[key] = artwork
+                            nowPlayingInfo[MPMediaItemPropertyArtwork] = artwork
+                        }
+                        MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
                     }
-                    MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo
                 }
             }
         } else {
@@ -178,8 +181,8 @@ public class BetterPlayerPlugin: NSObject, FlutterPlugin, FlutterPlatformViewFac
     }
 
     private func setupUpdateListener(_ player: BetterPlayer, title: String?, author: String?, imageUrl: String?) {
-        let id = player.player.addPeriodicTimeObserver(forInterval: CMTimeMake(value: 1, timescale: 1), queue: nil) { [weak self] _ in
-            guard let self = self else { return }
+        let id = player.player.addPeriodicTimeObserver(forInterval: CMTimeMake(value: 1, timescale: 1), queue: nil) { [weak self, weak player] _ in
+            guard let self = self, let player = player else { return }
             self.setupRemoteCommandNotification(player, title: title, author: author, imageUrl: imageUrl)
         }
         let key = keyForPlayer(player)
@@ -198,8 +201,9 @@ public class BetterPlayerPlugin: NSObject, FlutterPlugin, FlutterPlatformViewFac
     }
 
     private func stopOtherUpdateListener(_ player: BetterPlayer) {
-        let currentPlayerKey = keyForPlayer(player)
-        for (textureId, timeObserver) in timeObserverIdDict where textureId != currentPlayerKey {
+        // Remove every observer, the current player's too: setupUpdateListener adds a
+        // fresh one, and an observer left registered here could never be removed later.
+        for (textureId, timeObserver) in timeObserverIdDict {
             if let playerToRemoveListener = players[textureId] {
                 playerToRemoveListener.player.removeTimeObserver(timeObserver)
             }

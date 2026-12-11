@@ -146,6 +146,9 @@ class BetterPlayerForegroundService : Service() {
     }
 
     private fun acquireWifiLock() {
+        // onStartCommand runs for every new source; keep the lock already held
+        // instead of leaking it by creating another one.
+        if (wifiLock?.isHeld == true) return
         try {
             val wifiManager =
                 applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
@@ -175,6 +178,8 @@ class BetterPlayerForegroundService : Service() {
     }
 
     private fun acquireWakeLock() {
+        // Release the previous lock so a repeated onStartCommand does not leave it held.
+        releaseWakeLock()
         try {
             val powerManager =
                 applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager

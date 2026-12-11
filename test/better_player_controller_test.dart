@@ -32,6 +32,22 @@ void main() {
       expect(betterPlayerMockController.videoPlayerController, null);
     });
 
+    test('token DRM does not write into const caller headers', () async {
+      const Map<String, String> headers = {'X-Test': 'value'};
+      final BetterPlayerMockController betterPlayerMockController = BetterPlayerMockController(
+        const BetterPlayerConfiguration(),
+      );
+      await betterPlayerMockController.setupDataSource(
+        BetterPlayerDataSource.network(
+          BetterPlayerTestUtils.forBiggerBlazesUrl,
+          headers: headers,
+          drmConfiguration: BetterPlayerDrmConfiguration(drmType: BetterPlayerDrmType.token, token: 'test-token'),
+        ),
+      );
+      expect(headers, {'X-Test': 'value'});
+      expect(betterPlayerMockController.videoPlayerController, isNotNull);
+    });
+
     test('Setup data source in controller', () async {
       final BetterPlayerMockController betterPlayerMockController = BetterPlayerMockController(
         const BetterPlayerConfiguration(),

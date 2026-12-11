@@ -8,6 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.work.Data
 import androidx.work.WorkerParameters
 import androidx.work.Worker
+import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.lang.Exception
@@ -30,12 +31,13 @@ class ImageWorker(
                 getBitmapFromInternalURL(imageUrl)
             }
             val fileName = imageUrl.hashCode().toString() + IMAGE_EXTENSION
-            val filePath = applicationContext.cacheDir.absolutePath + fileName
+            val filePath = File(applicationContext.cacheDir, fileName).absolutePath
             if (bitmap == null) {
                 return Result.failure()
             }
-            val out = FileOutputStream(filePath)
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            FileOutputStream(filePath).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
             val data =
                 Data.Builder().putString(BetterPlayerPlugin.FILE_PATH_PARAMETER, filePath).build()
             Result.success(data)
@@ -63,7 +65,7 @@ class ImageWorker(
             options.inJustDecodeBounds = false
             BitmapFactory.decodeStream(inputStream, null, options)
         } catch (_: Exception) {
-            Log.e(TAG, "Failed to get bitmap from external url: $src")
+            Log.e(TAG, "Failed to get bitmap from external url")
             null
         } finally {
             try {
@@ -104,7 +106,7 @@ class ImageWorker(
             options.inJustDecodeBounds = false
             BitmapFactory.decodeFile(src)
         } catch (_: Exception) {
-            Log.e(TAG, "Failed to get bitmap from internal url: $src")
+            Log.e(TAG, "Failed to get bitmap from internal url")
             null
         }
     }

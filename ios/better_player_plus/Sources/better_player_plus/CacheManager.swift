@@ -101,6 +101,8 @@ import Cache
 
     // Get a CachingPlayerItem either from the network if it's not cached or from the cache.
     @objc public func getCachingPlayerItem(_ url: URL, cacheKey: String?,videoExtension: String?, headers: Dictionary<NSObject,AnyObject>) -> CachingPlayerItem? {
+        // CachingPlayerItem needs a scheme to rewrite; without one the caller falls back to AVPlayerItem.
+        guard url.scheme != nil else { return nil }
         let playerItem: CachingPlayerItem
         let _key: String = cacheKey ?? url.absoluteString
         // Fetch ongoing pre-cached url if it exists

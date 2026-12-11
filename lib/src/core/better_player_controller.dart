@@ -355,11 +355,11 @@ class BetterPlayerController {
   ///Segments are also cached, so same segment won't load twice. Only one
   ///pack of segments can be load at given time.
   Future<void> _loadAsmsSubtitlesSegments(Duration position) async {
+    if (_asmsSegmentsLoading) {
+      return;
+    }
+    _asmsSegmentsLoading = true;
     try {
-      if (_asmsSegmentsLoading) {
-        return;
-      }
-      _asmsSegmentsLoading = true;
       final BetterPlayerSubtitlesSource? source = _betterPlayerSubtitlesSource;
       final Duration loadDurationEnd = Duration(
         milliseconds: position.inMilliseconds + 5 * (_betterPlayerSubtitlesSource?.asmsSegmentsTime ?? 5000),
@@ -392,9 +392,10 @@ class BetterPlayerController {
           _asmsSegmentsLoaded.addAll(segmentsToLoad);
         }
       }
-      _asmsSegmentsLoading = false;
     } on Exception catch (exception) {
       BetterPlayerUtils.log('Load ASMS subtitle segments failed: $exception');
+    } finally {
+      _asmsSegmentsLoading = false;
     }
   }
 
@@ -1184,10 +1185,12 @@ class BetterPlayerController {
   ///Build headers map that will be used to setup video player controller. Apply
   ///DRM headers if available.
   Map<String, String?> _getHeaders() {
-    final headers = betterPlayerDataSource!.headers ?? {};
-    if (betterPlayerDataSource?.drmConfiguration?.drmType == BetterPlayerDrmType.token &&
-        betterPlayerDataSource?.drmConfiguration?.token != null) {
-      headers[_authorizationHeader] = betterPlayerDataSource!.drmConfiguration!.token!;
+    // Copy so the DRM token is never written into the caller's (possibly const) map.
+    final headers = <String, String?>{...?betterPlayerDataSource!.headers};
+    final drmConfiguration = betterPlayerDataSource?.drmConfiguration;
+    final token = drmConfiguration?.token;
+    if (drmConfiguration?.drmType == BetterPlayerDrmType.token && token != null) {
+      headers[_authorizationHeader] = token;
     }
     return headers;
   }

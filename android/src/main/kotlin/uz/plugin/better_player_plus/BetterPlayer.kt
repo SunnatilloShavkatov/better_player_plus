@@ -386,7 +386,8 @@ internal class BetterPlayer(
             if (lastPathSegment == null) {
                 lastPathSegment = ""
             }
-            type = Util.inferContentTypeForExtension(lastPathSegment.split(".")[1])
+            // substringAfterLast: "stream" (no dot) and "a.b.m3u8" (several dots) must not crash or pick the wrong part.
+            type = Util.inferContentTypeForExtension(lastPathSegment.substringAfterLast('.', ""))
         } else {
             type = when (formatHint) {
                 FORMAT_SS -> C.CONTENT_TYPE_SS
@@ -775,6 +776,11 @@ internal class BetterPlayer(
     }
 
     fun dispose() {
+        // observeForever observers would keep this disposed player alive until the worker finishes.
+        workerObserverMap.forEach { (uuid, observer) ->
+            workManager.getWorkInfoByIdLiveData(uuid).removeObserver(observer)
+        }
+        workerObserverMap.clear()
         disposeMediaSession()
         disposeRemoteNotifications()
         if (isInitialized) {

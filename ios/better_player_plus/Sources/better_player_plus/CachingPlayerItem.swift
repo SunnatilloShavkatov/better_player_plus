@@ -44,6 +44,7 @@ open class CachingPlayerItem: AVPlayerItem {
         var headers: Dictionary<NSObject,AnyObject>?
         var mediaData: Data?
         var response: URLResponse?
+        var httpError: Error?
         var pendingRequests = Set<AVAssetResourceLoadingRequest>()
         weak var owner: CachingPlayerItem?
         
@@ -66,7 +67,9 @@ open class CachingPlayerItem: AVPlayerItem {
         func startDataRequest(url: URL) {
             let configuration = URLSessionConfiguration.default
             configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-            session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+            // Deliver URLSession callbacks on main, the same queue as the resource loader,
+            // so pendingRequests and mediaData are never mutated from two threads.
+            session = URLSession(configuration: configuration, delegate: self, delegateQueue: OperationQueue.main)
             var request = URLRequest(url: url)
             request.httpMethod = "GET"
             let headersString = self.headers as? [String:AnyObject]
@@ -96,6 +99,16 @@ open class CachingPlayerItem: AVPlayerItem {
         }
         
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+            // An error body (403, 404, 5xx) must not be played or cached as the video.
+            if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
+                httpError = NSError(
+                    domain: NSURLErrorDomain,
+                    code: NSURLErrorBadServerResponse,
+                    userInfo: [NSLocalizedDescriptionKey: "HTTP status \(httpResponse.statusCode)"]
+                )
+                completionHandler(.cancel)
+                return
+            }
             completionHandler(Foundation.URLSession.ResponseDisposition.allow)
             mediaData = Data()
             self.response = response
@@ -103,8 +116,12 @@ open class CachingPlayerItem: AVPlayerItem {
         }
         
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            if let errorUnwrapped = error {
-                owner?.delegate?.playerItem?(owner!, downloadingFailedWith: errorUnwrapped)
+            if let errorUnwrapped = httpError ?? error {
+                pendingRequests.forEach { $0.finishLoading(with: errorUnwrapped) }
+                pendingRequests.removeAll()
+                if let owner = owner {
+                    owner.delegate?.playerItem?(owner, downloadingFailedWith: errorUnwrapped)
+                }
                 return
             }
             processPendingRequests()

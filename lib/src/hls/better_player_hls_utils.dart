@@ -100,7 +100,10 @@ sealed class BetterPlayerHlsUtils {
       }
 
       final parsedSubtitle = await hlsPlaylistParser.parseString(rendition.url, subtitleData);
-      final hlsMediaPlaylist = parsedSubtitle as HlsMediaPlaylist;
+      if (parsedSubtitle is! HlsMediaPlaylist) {
+        return null;
+      }
+      final hlsMediaPlaylist = parsedSubtitle;
       final hlsSubtitlesUrls = <String>[];
 
       final List<BetterPlayerAsmsSubtitleSegment> asmsSegments = [];

@@ -47,6 +47,10 @@ class BetterPlayerPlaylistController {
 
     _currentDataSourceIndex = initialStartIndex;
     setupDataSource(_currentDataSourceIndex);
+    // _setup() runs again from setupDataSourceList: drop the old listeners first
+    // so events are not handled twice and playlist items are not skipped.
+    _betterPlayerController!.removeEventsListener(_handleEvent);
+    unawaited(_nextVideoTimeStreamSubscription?.cancel());
     _betterPlayerController!.addEventsListener(_handleEvent);
     _nextVideoTimeStreamSubscription = _betterPlayerController!.nextVideoTimeStream.listen((time) {
       if (time != null && time == 0) {
@@ -102,7 +106,7 @@ class BetterPlayerPlaylistController {
       'Index must be greater than 0 and less than size of data source '
       'list - 1',
     );
-    if (index <= _dataSourceLength) {
+    if (index >= 0 && index < _dataSourceLength) {
       _currentDataSourceIndex = index;
       unawaited(_betterPlayerController!.setupDataSource(_betterPlayerDataSourceList[index]));
     }

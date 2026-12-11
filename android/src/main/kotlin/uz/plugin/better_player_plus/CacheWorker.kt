@@ -36,10 +36,12 @@ class CacheWorker(
             val maxCacheFileSize = data.getLong(BetterPlayerPlugin.MAX_CACHE_FILE_SIZE_PARAMETER, 0)
             val headers: MutableMap<String, String> = HashMap()
             for (key in data.keyValueMap.keys) {
-                if (key.contains(BetterPlayerPlugin.HEADER_PARAMETER)) {
-                    val keySplit =
-                        key.split(BetterPlayerPlugin.HEADER_PARAMETER.toRegex()).toTypedArray()[0]
-                    headers[keySplit] = Objects.requireNonNull(data.keyValueMap[key]) as String
+                if (key.startsWith(BetterPlayerPlugin.HEADER_PARAMETER)) {
+                    val headerName = key.removePrefix(BetterPlayerPlugin.HEADER_PARAMETER)
+                    val headerValue = data.keyValueMap[key] as? String
+                    if (headerName.isNotEmpty() && headerValue != null) {
+                        headers[headerName] = headerValue
+                    }
                 }
             }
             val uri = url?.toUri()
@@ -66,7 +68,7 @@ class CacheWorker(
                         lastCacheReportIndex += 1
                         Log.d(
                             TAG,
-                            "Completed pre cache of " + url + ": " + completedData.toInt() + "%"
+                            "Completed pre cache: " + completedData.toInt() + "%"
                         )
                     }
                 }

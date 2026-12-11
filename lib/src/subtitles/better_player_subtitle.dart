@@ -52,6 +52,9 @@ class BetterPlayerSubtitle {
           timeSplit = scanner[1].split(timerSeparator);
           firstLineOfText = 2;
         }
+        if (timeSplit.length != 2) {
+          return BetterPlayerSubtitle._();
+        }
 
         final start = _stringToDuration(timeSplit[0]);
         final end = _stringToDuration(timeSplit[1]);
@@ -95,13 +98,14 @@ class BetterPlayerSubtitle {
         return Duration.zero;
       }
 
-      final result = Duration(
-        hours: int.tryParse(component[0])!,
-        minutes: int.tryParse(component[1])!,
-        seconds: int.tryParse(secsAndMillsSplit[0])!,
-        milliseconds: int.tryParse(secsAndMillsSplit[1])!,
-      );
-      return result;
+      final hours = int.tryParse(component[0]);
+      final minutes = int.tryParse(component[1]);
+      final seconds = int.tryParse(secsAndMillsSplit[0]);
+      final milliseconds = int.tryParse(secsAndMillsSplit[1]);
+      if (hours == null || minutes == null || seconds == null || milliseconds == null) {
+        return Duration.zero;
+      }
+      return Duration(hours: hours, minutes: minutes, seconds: seconds, milliseconds: milliseconds);
     } on Exception catch (_) {
       BetterPlayerUtils.log('Failed to process value: $value');
       return Duration.zero;
