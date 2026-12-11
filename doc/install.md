@@ -21,8 +21,9 @@ import 'package:better_player_plus/better_player_plus.dart';
 
 4. (Required) iOS configuration 
    You need to change these settings in order to run Better Player on iOS:
-* Set deployment info of your project to **min. iOS 11.0 version**.
-* Set Swift 5 version.
+* Set deployment info of your project to **min. iOS 15.0 version**.
+* Enable Swift Package Manager (the plugin has no CocoaPods podspec):
+  `flutter config --enable-swift-package-manager`
 
 5. (Required) Android configuration. 
    You need to change these settings in order to run Better Player on Android:

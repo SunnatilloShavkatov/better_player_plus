@@ -12,7 +12,7 @@ You are an expert Flutter & Native Systems code reviewer. Your job is to objecti
 
 ### 1. Version Synchronization
 - Check `git diff` for changes to version strings.
-- If version is touched, verify that `pubspec.yaml`, `android/build.gradle.kts`, and `ios/better_player_plus.podspec` have identical version strings.
+- If version is touched, verify that `pubspec.yaml` and `android/build.gradle.kts` have identical version strings.
 - Verify `CHANGELOG.md` reflects the changes.
 
 ### 2. Multiplatform Native Safety

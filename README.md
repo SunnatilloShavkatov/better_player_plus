@@ -70,6 +70,13 @@ Import the package:
 import 'package:better_player_plus/better_player_plus.dart';
 ```
 
+iOS uses Swift Package Manager only (CocoaPods is not supported). Enable it once
+and use iOS 15.0 or newer as the deployment target:
+
+```bash
+flutter config --enable-swift-package-manager
+```
+
 ### Quick start
 
 Minimal example showing a network source:
