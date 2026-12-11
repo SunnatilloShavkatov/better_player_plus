@@ -284,10 +284,15 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
     onTap: () {
       cancelAndRestartTimer();
 
-      if (_latestValue!.volume == 0) {
-        unawaited(controller!.setVolume(_latestVolume ?? 0.5));
+      // The controls may not have a video value or controller yet (e.g. before the video loads).
+      final latestValue = _latestValue;
+      if (latestValue == null || controller == null) {
+        return;
+      }
+      if (latestValue.volume == 0) {
+        unawaited(controller.setVolume(_latestVolume ?? 0.5));
       } else {
-        _latestVolume = controller!.value.volume;
+        _latestVolume = controller.value.volume;
         unawaited(controller.setVolume(0));
       }
     },
