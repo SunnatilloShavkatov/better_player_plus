@@ -1,9 +1,14 @@
-## Unreleased
+## 2.2.0
 
 **Breaking changes**
 
+* Android: plugin package renamed from `uz.shs.better_player_plus` to `uz.plugin.better_player_plus` (namespace, Maven group and Kotlin package). Update any ProGuard/R8 rules or native code that references the old package
 * iOS: CocoaPods support removed; the plugin is Swift Package Manager only. Enable SPM with `flutter config --enable-swift-package-manager` (and remove the plugin's pod from your `Podfile` if you still use CocoaPods for other plugins). The `Cache` 6.x dependency, privacy manifest and iOS 15.0 minimum are declared in `ios/better_player_plus/Package.swift`
 * iOS: removed the unused `BetterPlayerPlugin.h`/`.m` Objective-C files and the empty `ios/Assets` folder
+
+**Changes**
+
+* Example app: Android package and iOS bundle ID renamed to `uz.plugin.better_player_example` and `uz.plugin.betterPlayerPlus`
 
 ## 2.1.0
 
