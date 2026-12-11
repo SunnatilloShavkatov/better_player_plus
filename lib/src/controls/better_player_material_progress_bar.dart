@@ -158,7 +158,10 @@ class _VideoProgressBarState extends State<BetterPlayerMaterialVideoProgressBar>
   Duration? _positionAt(Offset globalPosition) {
     final RenderObject? renderObject = context.findRenderObject();
     final Duration? duration = controller!.value.duration;
-    if (renderObject is! RenderBox || duration == null || duration.inMilliseconds <= 0 || renderObject.size.width <= 0) {
+    if (renderObject is! RenderBox ||
+        duration == null ||
+        duration.inMilliseconds <= 0 ||
+        renderObject.size.width <= 0) {
       return null;
     }
     final Offset tapPos = renderObject.globalToLocal(globalPosition);
