@@ -5,6 +5,8 @@
 * iOS: CocoaPods support removed; the plugin is Swift Package Manager only. Enable SPM with `flutter config --enable-swift-package-manager` (and remove the plugin's pod from your `Podfile` if you still use CocoaPods for other plugins). The `Cache` 6.x dependency, privacy manifest and iOS 15.0 minimum are declared in `ios/better_player_plus/Package.swift`
 * iOS: removed the unused `BetterPlayerPlugin.h`/`.m` Objective-C files and the empty `ios/Assets` folder
 
+## 2.1.0
+
 **Fixes**
 
 * iOS: `clearCache`, `preCache` and `stopPreCache` no longer throw `MissingPluginException`; they are handled before the player lookup, as on Android (#144)
