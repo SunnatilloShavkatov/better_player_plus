@@ -482,6 +482,9 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
   // Public API kept positional to avoid a breaking change for package users.
   // ignore: avoid_positional_boolean_parameters
   void changePlayerControlsNotVisible(bool notVisible) {
+    if (!mounted) {
+      return;
+    }
     setState(() {
       if (notVisible) {
         betterPlayerController?.postEvent(BetterPlayerEvent(BetterPlayerEventType.controlsHiddenStart));
