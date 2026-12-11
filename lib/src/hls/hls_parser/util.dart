@@ -41,9 +41,9 @@ class LibUtil {
   static bool isLineBreak(int codeUnit) => (codeUnit == '\n'.codeUnitAt(0)) || (codeUnit == '\r'.codeUnitAt(0));
 
   static String? getCodecsOfType(String? codecs, int trackType) {
-    final output = Util.splitCodecs(
-      codecs,
-    ).where((codec) => trackType == MimeTypes.getTrackTypeOfCodec(codec)).join(',');
+    final output = Util.splitCodecs(codecs)
+        .where((codec) => trackType == MimeTypes.getTrackTypeOfCodec(codec))
+        .join(',');
     return output.isEmpty ? null : output;
   }
 

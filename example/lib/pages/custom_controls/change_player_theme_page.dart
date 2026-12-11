@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_example/pages/custom_controls/custom_controls_widget.dart';
 import 'package:better_player_plus/better_player_plus.dart';
@@ -50,7 +52,7 @@ class _ChangePlayerThemePageState extends State<ChangePlayerThemePage> {
                 onPressed: () {
                   setState(() {
                     _playerTheme = BetterPlayerTheme.material;
-                    _betterPlayerController.pause();
+                    unawaited(_betterPlayerController.pause());
                     _betterPlayerController = BetterPlayerController(
                       BetterPlayerConfiguration(
                         controlsConfiguration: BetterPlayerControlsConfiguration(playerTheme: _playerTheme),
@@ -65,7 +67,7 @@ class _ChangePlayerThemePageState extends State<ChangePlayerThemePage> {
                 onPressed: () {
                   setState(() {
                     _playerTheme = BetterPlayerTheme.cupertino;
-                    _betterPlayerController.pause();
+                    unawaited(_betterPlayerController.pause());
                     _betterPlayerController = BetterPlayerController(
                       BetterPlayerConfiguration(
                         controlsConfiguration: BetterPlayerControlsConfiguration(playerTheme: _playerTheme),
@@ -80,7 +82,7 @@ class _ChangePlayerThemePageState extends State<ChangePlayerThemePage> {
                 onPressed: () {
                   setState(() {
                     _playerTheme = BetterPlayerTheme.custom;
-                    _betterPlayerController.pause();
+                    unawaited(_betterPlayerController.pause());
                     _betterPlayerController = BetterPlayerController(
                       BetterPlayerConfiguration(
                         controlsConfiguration: BetterPlayerControlsConfiguration(

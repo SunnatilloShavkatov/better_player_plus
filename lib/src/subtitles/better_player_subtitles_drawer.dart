@@ -80,7 +80,7 @@ class _BetterPlayerSubtitlesDrawerState extends State<BetterPlayerSubtitlesDrawe
   @override
   void dispose() {
     widget.betterPlayerController.videoPlayerController?.removeListener(_updateState);
-    _visibilityStreamSubscription.cancel();
+    unawaited(_visibilityStreamSubscription.cancel());
     super.dispose();
   }
 

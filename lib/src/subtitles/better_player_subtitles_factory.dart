@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:better_player_plus/src/core/better_player_utils.dart';
 import 'package:better_player_plus/src/subtitles/better_player_subtitle.dart';
@@ -15,7 +16,8 @@ class BetterPlayerSubtitlesFactory {
         return _parseSubtitlesFromNetwork(source);
       case BetterPlayerSubtitlesSourceType.memory:
         return _parseSubtitlesFromMemory(source);
-      default:
+      case BetterPlayerSubtitlesSourceType.none:
+      case null:
         return [];
     }
   }
@@ -89,12 +91,11 @@ class BetterPlayerSubtitlesFactory {
 
     final List<BetterPlayerSubtitle> subtitlesObj = [];
 
-    final bool isWebVTT = components.contains('WEBVTT');
     for (final component in components) {
       if (component.isEmpty) {
         continue;
       }
-      final subtitle = BetterPlayerSubtitle(component, isWebVTT);
+      final subtitle = BetterPlayerSubtitle(component);
       if (subtitle.start != null && subtitle.end != null && subtitle.texts != null) {
         subtitlesObj.add(subtitle);
       }

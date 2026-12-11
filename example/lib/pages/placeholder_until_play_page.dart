@@ -18,7 +18,7 @@ class _PlaceholderUntilPlayPageState extends State<PlaceholderUntilPlayPage> {
 
   @override
   void dispose() {
-    _placeholderStreamController.close();
+    unawaited(_placeholderStreamController.close());
     super.dispose();
   }
 
@@ -34,7 +34,7 @@ class _PlaceholderUntilPlayPageState extends State<PlaceholderUntilPlayPage> {
       Constants.elephantDreamVideoUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(dataSource);
+    unawaited(_betterPlayerController.setupDataSource(dataSource));
     _betterPlayerController.addEventsListener((event) {
       if (event.betterPlayerEventType == BetterPlayerEventType.play) {
         _setPlaceholderVisibleState(false);

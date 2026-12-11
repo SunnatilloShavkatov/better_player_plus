@@ -1,4 +1,4 @@
-// ignore_for_file: unawaited_futures
+import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,10 +35,12 @@ class MockMethodChannel {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(eventChannel, (
       MethodCall methodCall,
     ) async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
-        'better_player_channel/videoEvents$id',
-        const StandardMethodCodec().encodeSuccessEnvelope(_getInitResult()),
-        (ByteData? data) {},
+      unawaited(
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
+          'better_player_channel/videoEvents$id',
+          const StandardMethodCodec().encodeSuccessEnvelope(_getInitResult()),
+          (ByteData? data) {},
+        ),
       );
       return null;
     });

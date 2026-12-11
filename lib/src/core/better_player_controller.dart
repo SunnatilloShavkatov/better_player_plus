@@ -24,7 +24,7 @@ class BetterPlayerController {
     _betterPlayerControlsConfiguration = betterPlayerConfiguration.controlsConfiguration;
     _eventListeners.add(eventListener);
     if (betterPlayerDataSource != null) {
-      setupDataSource(betterPlayerDataSource);
+      unawaited(setupDataSource(betterPlayerDataSource));
     }
   }
 
@@ -273,7 +273,7 @@ class BetterPlayerController {
     );
 
     ///Setup subtitles (none is default)
-    setupSubtitleSource(defaultSubtitle ?? _betterPlayerSubtitlesSourceList.last, sourceInitialize: true);
+    unawaited(setupSubtitleSource(defaultSubtitle ?? _betterPlayerSubtitlesSourceList.last, sourceInitialize: true));
   }
 
   ///Check if given [betterPlayerDataSource] is HLS / DASH-type data source.
@@ -590,6 +590,8 @@ class BetterPlayerController {
   }
 
   ///Enables/disables looping (infinity playback) mode.
+  // Public API kept positional to avoid a breaking change for package users.
+  // ignore: avoid_positional_boolean_parameters
   Future<void> setLooping(bool looping) async {
     if (videoPlayerController == null) {
       throw StateError('The data source has not been initialized');
@@ -683,11 +685,15 @@ class BetterPlayerController {
   }
 
   ///Show or hide controls manually
+  // Public API kept positional to avoid a breaking change for package users.
+  // ignore: avoid_positional_boolean_parameters
   void setControlsVisibility(bool isVisible) {
     _controlsVisibilityStreamController.add(isVisible);
   }
 
   ///Enable/disable controls (when enabled = false, controls will be always hidden)
+  // Public API kept positional to avoid a breaking change for package users.
+  // ignore: avoid_positional_boolean_parameters
   void setControlsEnabled(bool enabled) {
     if (!enabled) {
       _controlsVisibilityStreamController.add(false);
@@ -697,6 +703,8 @@ class BetterPlayerController {
 
   ///Internal method, used to trigger CONTROLS_VISIBLE or CONTROLS_HIDDEN event
   ///once controls state changed.
+  // Public API kept positional to avoid a breaking change for package users.
+  // ignore: avoid_positional_boolean_parameters
   void toggleControlsVisibility(bool isVisible) {
     _postEvent(
       isVisible
@@ -970,17 +978,19 @@ class BetterPlayerController {
       _appLifecycleState = appLifecycleState;
       if (appLifecycleState == AppLifecycleState.resumed) {
         if ((_wasPlayingBeforePause ?? false) && _isPlayerVisible) {
-          play();
+          unawaited(play());
         }
       }
       if (appLifecycleState == AppLifecycleState.paused) {
         _wasPlayingBeforePause ??= isPlaying();
-        pause();
+        unawaited(pause());
       }
     }
   }
 
   ///Setup overridden aspect ratio.
+  // Public API method kept to avoid a breaking change for package users.
+  // ignore: use_setters_to_change_properties
   void setOverriddenAspectRatio(double aspectRatio) {
     _overriddenAspectRatio = aspectRatio;
   }
@@ -1066,6 +1076,8 @@ class BetterPlayerController {
   }
 
   ///Set GlobalKey of BetterPlayer. Used in PiP methods called from controls.
+  // Public API method kept to avoid a breaking change for package users.
+  // ignore: use_setters_to_change_properties
   void setBetterPlayerGlobalKey(GlobalKey betterPlayerGlobalKey) {
     _betterPlayerGlobalKey = betterPlayerGlobalKey;
   }
@@ -1112,12 +1124,17 @@ class BetterPlayerController {
         );
       case VideoEventType.bufferingEnd:
         _postEvent(BetterPlayerEvent(BetterPlayerEventType.bufferingEnd));
-      default:
+      case VideoEventType.initialized:
+      case VideoEventType.pipStart:
+      case VideoEventType.pipStop:
+      case VideoEventType.unknown:
         break;
     }
   }
 
   ///Setup controls always visible mode
+  // Public API kept positional to avoid a breaking change for package users.
+  // ignore: avoid_positional_boolean_parameters
   void setControlsAlwaysVisible(bool controlsAlwaysVisible) {
     _controlsAlwaysVisible = controlsAlwaysVisible;
     _controlsVisibilityStreamController.add(controlsAlwaysVisible);
@@ -1150,6 +1167,8 @@ class BetterPlayerController {
   }
 
   ///Enable or disable audio mixing with other sound within device.
+  // Public API kept positional to avoid a breaking change for package users.
+  // ignore: avoid_positional_boolean_parameters
   void setMixWithOthers(bool mixWithOthers) {
     if (videoPlayerController == null) {
       throw StateError('The data source has not been initialized');
@@ -1177,7 +1196,7 @@ class BetterPlayerController {
   ///the requested size, specified in
   ///[BetterPlayerCacheConfiguration.preCacheSize], is downloaded or when the
   ///complete file is downloaded if the file is smaller than the requested size.
-  ///On iOS, the whole file will be downloaded, since [maxCacheFileSize] is
+  ///On iOS, the whole file will be downloaded, since `maxCacheFileSize` is
   ///currently not supported on iOS. On iOS, the video format must be in this
   ///list: https://github.com/sendyhalim/Swime/blob/master/Sources/MimeType.swift
   Future<void> preCache(BetterPlayerDataSource betterPlayerDataSource) {
@@ -1205,6 +1224,8 @@ class BetterPlayerController {
 
   /// Sets the new [betterPlayerControlsConfiguration] instance in the
   /// controller.
+  // Public API method kept to avoid a breaking change for package users.
+  // ignore: use_setters_to_change_properties
   void setBetterPlayerControlsConfiguration(BetterPlayerControlsConfiguration betterPlayerControlsConfiguration) {
     _betterPlayerControlsConfiguration = betterPlayerControlsConfiguration;
   }
@@ -1225,18 +1246,18 @@ class BetterPlayerController {
     }
     if (!_disposed) {
       if (videoPlayerController != null) {
-        pause();
+        unawaited(pause());
         videoPlayerController!.removeListener(_onFullScreenStateChanged);
         videoPlayerController!.removeListener(_onVideoPlayerChanged);
-        videoPlayerController!.dispose();
+        unawaited(videoPlayerController!.dispose());
       }
       _eventListeners.clear();
       _nextVideoTimer?.cancel();
-      _nextVideoTimeStreamController.close();
-      _controlsVisibilityStreamController.close();
-      _videoEventStreamSubscription?.cancel();
+      unawaited(_nextVideoTimeStreamController.close());
+      unawaited(_controlsVisibilityStreamController.close());
+      unawaited(_videoEventStreamSubscription?.cancel());
       _disposed = true;
-      _controllerEventStreamController.close();
+      unawaited(_controllerEventStreamController.close());
 
       ///Delete files async
       for (final file in _tempFiles) {

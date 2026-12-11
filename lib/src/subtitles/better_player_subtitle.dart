@@ -1,15 +1,15 @@
 import 'package:better_player_plus/src/core/better_player_utils.dart';
 
 class BetterPlayerSubtitle {
-  factory(String value, bool isWebVTT) {
+  factory(String value) {
     try {
       if (!value.startsWith('NOTE') && !value.startsWith('LANGUAGE')) {
         final scanner = value.split('\n');
         if (scanner.length == 2) {
-          return _handle2LinesSubtitles(scanner);
+          return BetterPlayerSubtitle._from2Lines(scanner);
         }
         if (scanner.length > 2) {
-          return _handle3LinesAndMoreSubtitles(scanner, isWebVTT);
+          return BetterPlayerSubtitle._from3LinesOrMore(scanner);
         }
       }
     } on Exception catch (_) {
@@ -20,13 +20,7 @@ class BetterPlayerSubtitle {
 
   new _({this.index, this.start, this.end, this.texts});
 
-  static const String timerSeparator = ' --> ';
-  final int? index;
-  final Duration? start;
-  final Duration? end;
-  final List<String>? texts;
-
-  static BetterPlayerSubtitle _handle2LinesSubtitles(List<String> scanner) {
+  factory _from2Lines(List<String> scanner) {
     try {
       if (!scanner.any((p) => p.startsWith('NOTE') || p.startsWith('LANGUAGE'))) {
         final timeSplit = scanner[0].split(timerSeparator);
@@ -44,7 +38,7 @@ class BetterPlayerSubtitle {
     return BetterPlayerSubtitle._();
   }
 
-  static BetterPlayerSubtitle _handle3LinesAndMoreSubtitles(List<String> scanner, bool isWebVTT) {
+  factory _from3LinesOrMore(List<String> scanner) {
     try {
       if (!scanner.any((p) => p.startsWith('NOTE') || p.startsWith('LANGUAGE'))) {
         int? index = -1;
@@ -69,6 +63,12 @@ class BetterPlayerSubtitle {
     }
     return BetterPlayerSubtitle._();
   }
+
+  static const String timerSeparator = ' --> ';
+  final int? index;
+  final Duration? start;
+  final Duration? end;
+  final List<String>? texts;
 
   static Duration _stringToDuration(String value) {
     try {

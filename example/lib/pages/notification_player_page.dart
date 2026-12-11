@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +21,7 @@ class _NotificationPlayerPageState extends State<NotificationPlayerPage> {
       fit: BoxFit.contain,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _setupDataSource();
+    unawaited(_setupDataSource());
     super.initState();
   }
 
@@ -35,7 +37,7 @@ class _NotificationPlayerPageState extends State<NotificationPlayerPage> {
         imageUrl: Constants.catImageUrl,
       ),
     );
-    _betterPlayerController.setupDataSource(dataSource);
+    await _betterPlayerController.setupDataSource(dataSource);
   }
 
   @override

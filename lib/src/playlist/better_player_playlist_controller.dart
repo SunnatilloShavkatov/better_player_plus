@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:better_player_plus/better_player_plus.dart';
 
 ///Controller used to manage playlist player.
@@ -57,7 +58,7 @@ class BetterPlayerPlaylistController {
   /// Setup new data source list. Pauses currently played video and init new data
   /// source list. Previous data source list will be removed.
   void setupDataSourceList(List<BetterPlayerDataSource> dataSourceList) {
-    _betterPlayerController?.pause();
+    unawaited(_betterPlayerController?.pause());
     _betterPlayerDataSourceList
       ..clear()
       ..addAll(dataSourceList);
@@ -103,7 +104,7 @@ class BetterPlayerPlaylistController {
     );
     if (index <= _dataSourceLength) {
       _currentDataSourceIndex = index;
-      _betterPlayerController!.setupDataSource(_betterPlayerDataSourceList[index]);
+      unawaited(_betterPlayerController!.setupDataSource(_betterPlayerDataSourceList[index]));
     }
   }
 
@@ -136,6 +137,6 @@ class BetterPlayerPlaylistController {
 
   ///Cleanup BetterPlayerPlaylistController
   void dispose() {
-    _nextVideoTimeStreamSubscription?.cancel();
+    unawaited(_nextVideoTimeStreamSubscription?.cancel());
   }
 }

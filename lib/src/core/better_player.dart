@@ -121,7 +121,11 @@ class _BetterPlayerState extends State<BetterPlayer> with WidgetsBindingObserver
         onFullScreenChanged();
       case BetterPlayerControllerEvent.hideFullscreen:
         onFullScreenChanged();
-      default:
+      case BetterPlayerControllerEvent.changeSubtitles:
+      case BetterPlayerControllerEvent.setupDataSource:
+      case BetterPlayerControllerEvent.play:
+      case BetterPlayerControllerEvent.setFit:
+      case BetterPlayerControllerEvent.changedTrack:
         setState(() {});
     }
   }
@@ -235,10 +239,9 @@ class _BetterPlayerState extends State<BetterPlayer> with WidgetsBindingObserver
 }
 
 ///Page route builder used in fullscreen mode.
-typedef BetterPlayerRoutePageBuilder =
-    Widget Function(
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      BetterPlayerControllerProvider controllerProvider,
-    );
+typedef BetterPlayerRoutePageBuilder = Widget Function(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  BetterPlayerControllerProvider controllerProvider,
+);

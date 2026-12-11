@@ -29,7 +29,7 @@ class _FadePlaceholderPageState extends State<FadePlaceholderPage> {
       Constants.forBiggerBlazesUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(dataSource);
+    unawaited(_betterPlayerController.setupDataSource(dataSource));
     _betterPlayerController.addEventsListener((event) {
       if (event.betterPlayerEventType == BetterPlayerEventType.play) {
         _playController.add(false);

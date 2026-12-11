@@ -2,6 +2,7 @@
 // ignore_for_file: cascade_invocations
 
 import 'dart:async';
+
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:better_player_plus/src/video_player/video_player.dart';
 import 'package:better_player_plus/src/video_player/video_player_platform_interface.dart';
@@ -77,7 +78,7 @@ class _VideoProgressBarState extends State<BetterPlayerMaterialVideoProgressBar>
 
         _controllerWasPlaying = controller!.value.isPlaying;
         if (_controllerWasPlaying) {
-          controller!.pause();
+          unawaited(controller!.pause());
         }
 
         if (widget.onDragStart != null) {
@@ -89,7 +90,7 @@ class _VideoProgressBarState extends State<BetterPlayerMaterialVideoProgressBar>
           return;
         }
 
-        seekToRelativePosition(details.globalPosition);
+        unawaited(seekToRelativePosition(details.globalPosition));
 
         if (widget.onDragUpdate != null) {
           widget.onDragUpdate!.call();
@@ -101,7 +102,7 @@ class _VideoProgressBarState extends State<BetterPlayerMaterialVideoProgressBar>
         }
 
         if (_controllerWasPlaying) {
-          betterPlayerController?.play();
+          unawaited(betterPlayerController?.play());
           shouldPlayAfterDragEnd = true;
         }
         _setupUpdateBlockTimer();
@@ -114,7 +115,7 @@ class _VideoProgressBarState extends State<BetterPlayerMaterialVideoProgressBar>
         if (!controller!.value.initialized || !enableProgressBarDrag) {
           return;
         }
-        seekToRelativePosition(details.globalPosition);
+        unawaited(seekToRelativePosition(details.globalPosition));
         _setupUpdateBlockTimer();
         if (widget.onTapDown != null) {
           widget.onTapDown!.call();
@@ -174,7 +175,7 @@ class _VideoProgressBarState extends State<BetterPlayerMaterialVideoProgressBar>
   void onFinishedLastSeek() {
     if (shouldPlayAfterDragEnd) {
       shouldPlayAfterDragEnd = false;
-      betterPlayerController?.play();
+      unawaited(betterPlayerController?.play());
     }
   }
 }

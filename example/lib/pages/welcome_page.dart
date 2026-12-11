@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 
 import 'package:better_player_example/constants.dart';
@@ -29,8 +31,8 @@ import 'package:better_player_example/pages/reusable_video_list/reusable_video_l
 import 'package:better_player_example/pages/rotation_and_fit_page.dart';
 import 'package:better_player_example/pages/subtitles_page.dart';
 import 'package:better_player_example/pages/video_list/video_list_page.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 class WelcomePage extends StatefulWidget {
@@ -43,10 +45,10 @@ class WelcomePage extends StatefulWidget {
 class _WelcomePageState extends State<WelcomePage> {
   @override
   void initState() {
-    _saveAssetSubtitleToFile();
-    _saveAssetVideoToFile();
-    _saveAssetEncryptVideoToFile();
-    _saveLogoToFile();
+    unawaited(_saveAssetSubtitleToFile());
+    unawaited(_saveAssetVideoToFile());
+    unawaited(_saveAssetEncryptVideoToFile());
+    unawaited(_saveLogoToFile());
     super.initState();
   }
 
@@ -72,88 +74,88 @@ class _WelcomePageState extends State<WelcomePage> {
 
   List<Widget> buildExampleElementWidgets() => [
     _buildExampleElementWidget('Basic player', () {
-      _navigateToPage(const BasicPlayerPage());
+      unawaited(_navigateToPage(const BasicPlayerPage()));
     }),
     _buildExampleElementWidget('Normal player', () {
-      _navigateToPage(const NormalPlayerPage());
+      unawaited(_navigateToPage(const NormalPlayerPage()));
     }),
     _buildExampleElementWidget('Controls configuration', () {
-      _navigateToPage(const ControlsConfigurationPage());
+      unawaited(_navigateToPage(const ControlsConfigurationPage()));
     }),
     _buildExampleElementWidget('Event listener', () {
-      _navigateToPage(const EventListenerPage());
+      unawaited(_navigateToPage(const EventListenerPage()));
     }),
     _buildExampleElementWidget('Subtitles', () {
-      _navigateToPage(const SubtitlesPage());
+      unawaited(_navigateToPage(const SubtitlesPage()));
     }),
     _buildExampleElementWidget('Resolutions', () {
-      _navigateToPage(const ResolutionsPage());
+      unawaited(_navigateToPage(const ResolutionsPage()));
     }),
     _buildExampleElementWidget('HLS subtitles', () {
-      _navigateToPage(const HlsSubtitlesPage());
+      unawaited(_navigateToPage(const HlsSubtitlesPage()));
     }),
     _buildExampleElementWidget('HLS tracks', () {
-      _navigateToPage(const HlsTracksPage());
+      unawaited(_navigateToPage(const HlsTracksPage()));
     }),
     _buildExampleElementWidget('HLS Audio', () {
-      _navigateToPage(const HlsAudioPage());
+      unawaited(_navigateToPage(const HlsAudioPage()));
     }),
     _buildExampleElementWidget('Cache', () {
-      _navigateToPage(const CachePage());
+      unawaited(_navigateToPage(const CachePage()));
     }),
     _buildExampleElementWidget('Playlist', () {
-      _navigateToPage(const PlaylistPage());
+      unawaited(_navigateToPage(const PlaylistPage()));
     }),
     _buildExampleElementWidget('Video in list', () {
-      _navigateToPage(const VideoListPage());
+      unawaited(_navigateToPage(const VideoListPage()));
     }),
     _buildExampleElementWidget('Rotation and fit', () {
-      _navigateToPage(const RotationAndFitPage());
+      unawaited(_navigateToPage(const RotationAndFitPage()));
     }),
     _buildExampleElementWidget('Memory player', () {
-      _navigateToPage(const MemoryPlayerPage());
+      unawaited(_navigateToPage(const MemoryPlayerPage()));
     }),
     _buildExampleElementWidget('Controller controls', () {
-      _navigateToPage(const ControllerControlsPage());
+      unawaited(_navigateToPage(const ControllerControlsPage()));
     }),
     _buildExampleElementWidget('Auto fullscreen orientation', () {
-      _navigateToPage(const AutoFullscreenOrientationPage());
+      unawaited(_navigateToPage(const AutoFullscreenOrientationPage()));
     }),
     _buildExampleElementWidget('Overridden aspect ratio', () {
-      _navigateToPage(const OverriddenAspectRatioPage());
+      unawaited(_navigateToPage(const OverriddenAspectRatioPage()));
     }),
     _buildExampleElementWidget('Notifications player', () {
-      _navigateToPage(const NotificationPlayerPage());
+      unawaited(_navigateToPage(const NotificationPlayerPage()));
     }),
     _buildExampleElementWidget('Reusable video list', () {
-      _navigateToPage(const ReusableVideoListPage());
+      unawaited(_navigateToPage(const ReusableVideoListPage()));
     }),
     _buildExampleElementWidget('Fade placeholder', () {
-      _navigateToPage(const FadePlaceholderPage());
+      unawaited(_navigateToPage(const FadePlaceholderPage()));
     }),
     _buildExampleElementWidget('Placeholder until play', () {
-      _navigateToPage(const PlaceholderUntilPlayPage());
+      unawaited(_navigateToPage(const PlaceholderUntilPlayPage()));
     }),
     _buildExampleElementWidget('Change player theme', () {
-      _navigateToPage(const ChangePlayerThemePage());
+      unawaited(_navigateToPage(const ChangePlayerThemePage()));
     }),
     _buildExampleElementWidget('Overridden duration', () {
-      _navigateToPage(const OverriddenDurationPage());
+      unawaited(_navigateToPage(const OverriddenDurationPage()));
     }),
     _buildExampleElementWidget('Picture in Picture', () {
-      _navigateToPage(const PictureInPicturePage());
+      unawaited(_navigateToPage(const PictureInPicturePage()));
     }),
     _buildExampleElementWidget('Controls always visible', () {
-      _navigateToPage(const ControlsAlwaysVisiblePage());
+      unawaited(_navigateToPage(const ControlsAlwaysVisiblePage()));
     }),
     _buildExampleElementWidget('DRM', () {
-      _navigateToPage(const DrmPage());
+      unawaited(_navigateToPage(const DrmPage()));
     }),
     _buildExampleElementWidget('ClearKey DRM', () {
-      _navigateToPage(const ClearKeyPage());
+      unawaited(_navigateToPage(const ClearKeyPage()));
     }),
     _buildExampleElementWidget('DASH', () {
-      _navigateToPage(const DashPage());
+      unawaited(_navigateToPage(const DashPage()));
     }),
   ];
 
@@ -181,29 +183,26 @@ class _WelcomePageState extends State<WelcomePage> {
     final String content = await rootBundle.loadString('assets/example_subtitles.srt');
     final directory = await getApplicationDocumentsDirectory();
     final file = File('${directory.path}/example_subtitles.srt');
-    file.writeAsString(content);
+    await file.writeAsString(content);
   }
 
   ///Save video to file, so we can use it later
   Future<void> _saveAssetVideoToFile() async {
     final content = await rootBundle.load('assets/testvideo.mp4');
     final directory = await getApplicationDocumentsDirectory();
-    final file = File('${directory.path}/testvideo.mp4');
-    file.writeAsBytesSync(content.buffer.asUint8List());
+    File('${directory.path}/testvideo.mp4').writeAsBytesSync(content.buffer.asUint8List());
   }
 
   Future<void> _saveAssetEncryptVideoToFile() async {
     final content = await rootBundle.load('assets/${Constants.fileTestVideoEncryptUrl}');
     final directory = await getApplicationDocumentsDirectory();
-    final file = File('${directory.path}/${Constants.fileTestVideoEncryptUrl}');
-    file.writeAsBytesSync(content.buffer.asUint8List());
+    File('${directory.path}/${Constants.fileTestVideoEncryptUrl}').writeAsBytesSync(content.buffer.asUint8List());
   }
 
   ///Save logo to file, so we can use it later
   Future<void> _saveLogoToFile() async {
     final content = await rootBundle.load('assets/${Constants.logo}');
     final directory = await getApplicationDocumentsDirectory();
-    final file = File('${directory.path}/${Constants.logo}');
-    file.writeAsBytesSync(content.buffer.asUint8List());
+    File('${directory.path}/${Constants.logo}').writeAsBytesSync(content.buffer.asUint8List());
   }
 }

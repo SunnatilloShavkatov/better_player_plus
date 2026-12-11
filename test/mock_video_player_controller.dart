@@ -30,7 +30,7 @@ class MockVideoPlayerController extends VideoPlayerController {
     isLoopingState = looping;
   }
 
-  void setBuffering(bool buffering) {
+  void setBuffering({required bool buffering}) {
     value = value.copyWith(isBuffering: buffering);
   }
 

@@ -13,17 +13,17 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  material_ui: ^1.8.0
-  cupertino_ui: ^1.1.4
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   collection: ^1.19.1
   path_provider: ^2.1.6
   wakelock_plus: ^1.8.2
-  flutter_widget_from_html_core: ^0.17.4
+  flutter_widget_from_html_core: ^0.18.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.1.0
+  analysis_lints: ^1.2.1
 
 flutter:
   plugin:

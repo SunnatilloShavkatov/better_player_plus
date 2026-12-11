@@ -1,8 +1,10 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_example/utils.dart';
 import 'package:better_player_plus/better_player_plus.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PlaylistPage extends StatefulWidget {
   const PlaylistPage({super.key});
@@ -28,28 +30,26 @@ class _PlaylistPageState extends State<PlaylistPage> {
   late BetterPlayerPlaylistConfiguration _betterPlayerPlaylistConfiguration;
 
   Future<List<BetterPlayerDataSource>> setupData() async {
-    _dataSourceList.add(
-      BetterPlayerDataSource(
-        BetterPlayerDataSourceType.network,
-        Constants.forBiggerBlazesUrl,
-        subtitles: BetterPlayerSubtitlesSource.single(
-          type: BetterPlayerSubtitlesSourceType.file,
-          url: await Utils.getFileUrl(Constants.fileExampleSubtitlesUrl),
+    _dataSourceList
+      ..add(
+        BetterPlayerDataSource(
+          BetterPlayerDataSourceType.network,
+          Constants.forBiggerBlazesUrl,
+          subtitles: BetterPlayerSubtitlesSource.single(
+            type: BetterPlayerSubtitlesSourceType.file,
+            url: await Utils.getFileUrl(Constants.fileExampleSubtitlesUrl),
+          ),
+          placeholder: Image.network(Constants.catImageUrl, fit: BoxFit.cover),
         ),
-        placeholder: Image.network(Constants.catImageUrl, fit: BoxFit.cover),
-      ),
-    );
-
-    _dataSourceList.add(
-      BetterPlayerDataSource(
-        BetterPlayerDataSourceType.network,
-        Constants.bugBuckBunnyVideoUrl,
-        placeholder: Image.network(Constants.catImageUrl, fit: BoxFit.cover),
-      ),
-    );
-    _dataSourceList.add(
-      BetterPlayerDataSource(BetterPlayerDataSourceType.network, Constants.forBiggerJoyridesVideoUrl),
-    );
+      )
+      ..add(
+        BetterPlayerDataSource(
+          BetterPlayerDataSourceType.network,
+          Constants.bugBuckBunnyVideoUrl,
+          placeholder: Image.network(Constants.catImageUrl, fit: BoxFit.cover),
+        ),
+      )
+      ..add(BetterPlayerDataSource(BetterPlayerDataSourceType.network, Constants.forBiggerJoyridesVideoUrl));
 
     return _dataSourceList;
   }
@@ -101,7 +101,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
               ),
               ElevatedButton(
                 onPressed: () {
-                  _betterPlayerPlaylistController!.betterPlayerController!.pause();
+                  unawaited(_betterPlayerPlaylistController!.betterPlayerController!.pause());
                 },
                 child: const Text('Pause current video with BetterPlayerController'),
               ),

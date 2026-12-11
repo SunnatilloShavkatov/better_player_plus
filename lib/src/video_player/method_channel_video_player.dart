@@ -1,6 +1,3 @@
-// Platform channel method signatures require dynamic parameter types
-// ignore_for_file: avoid_annotating_with_dynamic
-
 import 'dart:async';
 
 import 'package:better_player_plus/src/configuration/better_player_buffering_configuration.dart';

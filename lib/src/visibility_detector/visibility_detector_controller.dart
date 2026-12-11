@@ -4,7 +4,9 @@
 // license that can be found in the LICENSE file or at
 // https://developers.google.com/open-source/licenses/bsd
 
+import 'package:better_player_plus/better_player_plus.dart' show VisibilityDetector;
 import 'package:better_player_plus/src/visibility_detector/render_visibility_detector.dart';
+import 'package:better_player_plus/src/visibility_detector/visibility_detector.dart' show VisibilityDetector;
 import 'package:flutter/foundation.dart';
 
 /// A [VisibilityDetectorController] is a singleton object that can perform

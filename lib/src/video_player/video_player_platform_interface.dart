@@ -90,6 +90,8 @@ abstract class VideoPlayerPlatform {
   }
 
   /// Sets the looping attribute of the video.
+  // Platform interface signature kept to avoid breaking platform implementations.
+  // ignore: avoid_positional_boolean_parameters
   Future<void> setLooping(int? textureId, bool looping) {
     throw UnimplementedError('setLooping() has not been implemented.');
   }
@@ -156,6 +158,8 @@ abstract class VideoPlayerPlatform {
     throw UnimplementedError('setAudio() has not been implemented.');
   }
 
+  // Platform interface signature kept to avoid breaking platform implementations.
+  // ignore: avoid_positional_boolean_parameters
   Future<void> setMixWithOthers(int? textureId, bool mixWithOthers) {
     throw UnimplementedError('setMixWithOthers() has not been implemented.');
   }
@@ -256,7 +260,7 @@ class DataSource {
         return 'dash';
       case VideoFormat.other:
         return 'other';
-      default:
+      case null:
         return null;
     }
   }

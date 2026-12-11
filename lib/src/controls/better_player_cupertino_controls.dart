@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:better_player_plus/src/configuration/better_player_controls_configuration.dart';
 import 'package:better_player_plus/src/controls/better_player_controls_state.dart';
 import 'package:better_player_plus/src/controls/better_player_cupertino_progress_bar.dart';
@@ -11,13 +12,11 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BetterPlayerCupertinoControls extends StatefulWidget {
-  const new({
-    required this.onControlsVisibilityChanged,
-    required this.controlsConfiguration,
-    super.key,
-  });
+  const new({required this.onControlsVisibilityChanged, required this.controlsConfiguration, super.key});
 
   ///Callback used to send information if player bar is hidden or not
+  // Matches the public customControlsBuilder visibility callback type.
+  // ignore: avoid_positional_boolean_parameters
   final void Function(bool visbility) onControlsVisibilityChanged;
 
   ///Controls config
@@ -120,7 +119,7 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
     _hideTimer?.cancel();
     _expandCollapseTimer?.cancel();
     _initTimer?.cancel();
-    _controlsVisibilityStreamSubscription?.cancel();
+    unawaited(_controlsVisibilityStreamSubscription?.cancel());
   }
 
   @override
@@ -131,7 +130,7 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
 
     if (oldController != _betterPlayerController) {
       _dispose();
-      _initialize();
+      unawaited(_initialize());
     }
 
     super.didChangeDependencies();
@@ -286,10 +285,10 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
       cancelAndRestartTimer();
 
       if (_latestValue!.volume == 0) {
-        controller!.setVolume(_latestVolume ?? 0.5);
+        unawaited(controller!.setVolume(_latestVolume ?? 0.5));
       } else {
         _latestVolume = controller!.value.volume;
-        controller.setVolume(0);
+        unawaited(controller.setVolume(0));
       }
     },
     child: AnimatedOpacity(
@@ -522,20 +521,20 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
     if (_controller!.value.isPlaying) {
       changePlayerControlsNotVisible(false);
       _hideTimer?.cancel();
-      _betterPlayerController!.pause();
+      unawaited(_betterPlayerController!.pause());
     } else {
       cancelAndRestartTimer();
 
       if (!_controller!.value.initialized) {
         if (_betterPlayerController!.betterPlayerDataSource?.liveStream ?? false) {
-          _betterPlayerController!.play();
+          unawaited(_betterPlayerController!.play());
           _betterPlayerController!.cancelNextVideoTimer();
         }
       } else {
         if (isFinished) {
-          _betterPlayerController!.seekTo(Duration.zero);
+          unawaited(_betterPlayerController!.seekTo(Duration.zero));
         }
-        _betterPlayerController!.play();
+        unawaited(_betterPlayerController!.play());
         _betterPlayerController!.cancelNextVideoTimer();
       }
     }
@@ -584,7 +583,7 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
             if (_controlsConfiguration.enableRetry)
               TextButton(
                 onPressed: () {
-                  _betterPlayerController!.retryDataSource();
+                  unawaited(_betterPlayerController!.retryDataSource());
                 },
                 child: Text(
                   _betterPlayerController!.translations.generalRetry,
@@ -618,7 +617,7 @@ class _BetterPlayerCupertinoControlsState extends BetterPlayerControlsState<Bett
       if (isPipSupported && _betterPlayerController!.betterPlayerGlobalKey != null) {
         return GestureDetector(
           onTap: () {
-            betterPlayerController!.enablePictureInPicture(betterPlayerController!.betterPlayerGlobalKey!);
+            unawaited(betterPlayerController!.enablePictureInPicture(betterPlayerController!.betterPlayerGlobalKey!));
           },
           child: AnimatedOpacity(
             opacity: controlsNotVisible ? 0.0 : 1.0,

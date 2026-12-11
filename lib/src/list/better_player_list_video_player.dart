@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:better_player_plus/src/core/better_player_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,14 +76,14 @@ class _BetterPlayerListVideoPlayerState extends State<BetterPlayerListVideoPlaye
         _isVisible &&
         widget.autoPlay &&
         !_isDisposing) {
-      _betterPlayerController!.play();
+      unawaited(_betterPlayerController!.play());
     }
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    
+
     return AspectRatio(
       aspectRatio: _betterPlayerController!.getAspectRatio() ?? BetterPlayerUtils.calculateAspectRatio(context),
       child: BetterPlayer(key: Key('${_getUniqueKey()}_player'), controller: _betterPlayerController!),

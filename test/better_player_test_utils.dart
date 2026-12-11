@@ -1,4 +1,4 @@
-// ignore_for_file: cascade_invocations, discarded_futures
+import 'dart:async';
 
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:better_player_plus/src/video_player/video_player.dart';
@@ -25,7 +25,7 @@ class BetterPlayerTestUtils {
 
   static MockVideoPlayerController setupMockVideoPlayerControler() {
     final mockVideoPlayerController = MockVideoPlayerController();
-    mockVideoPlayerController.setNetworkDataSource(BetterPlayerTestUtils.forBiggerBlazesUrl);
+    unawaited(mockVideoPlayerController.setNetworkDataSource(BetterPlayerTestUtils.forBiggerBlazesUrl));
     return mockVideoPlayerController;
   }
 }

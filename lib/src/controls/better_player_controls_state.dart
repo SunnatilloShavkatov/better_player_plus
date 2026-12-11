@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'dart:io';
 import 'dart:math';
+
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:better_player_plus/src/controls/better_player_clickable_widget.dart';
 import 'package:better_player_plus/src/core/better_player_utils.dart';
@@ -53,7 +56,7 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
           (latestValue!.position -
                   Duration(milliseconds: betterPlayerControlsConfiguration.backwardSkipTimeInMilliseconds))
               .inMilliseconds;
-      betterPlayerController!.seekTo(Duration(milliseconds: max(skip, beginning)));
+      unawaited(betterPlayerController!.seekTo(Duration(milliseconds: max(skip, beginning))));
     }
   }
 
@@ -65,7 +68,7 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
           (latestValue!.position +
                   Duration(milliseconds: betterPlayerControlsConfiguration.forwardSkipTimeInMilliseconds))
               .inMilliseconds;
-      betterPlayerController!.seekTo(Duration(milliseconds: min(skip, end)));
+      unawaited(betterPlayerController!.seekTo(Duration(milliseconds: min(skip, end))));
     }
   }
 
@@ -189,7 +192,7 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
     return BetterPlayerMaterialClickableWidget(
       onTap: () {
         Navigator.of(context).pop();
-        betterPlayerController!.setSpeed(value);
+        unawaited(betterPlayerController!.setSpeed(value));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -254,7 +257,7 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
     return BetterPlayerMaterialClickableWidget(
       onTap: () {
         Navigator.of(context).pop();
-        betterPlayerController!.setupSubtitleSource(subtitlesSource);
+        unawaited(betterPlayerController!.setupSubtitleSource(subtitlesSource));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -326,7 +329,7 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
     return BetterPlayerMaterialClickableWidget(
       onTap: () {
         Navigator.of(context).pop();
-        betterPlayerController!.setTrack(track);
+        unawaited(betterPlayerController!.setTrack(track));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -350,7 +353,7 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
     return BetterPlayerMaterialClickableWidget(
       onTap: () {
         Navigator.of(context).pop();
-        betterPlayerController!.setResolution(url);
+        unawaited(betterPlayerController!.setResolution(url));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -476,6 +479,8 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
   Widget buildLTRDirectionality(Widget child) => Directionality(textDirection: TextDirection.ltr, child: child);
 
   ///Called when player controls visibility should be changed.
+  // Public API kept positional to avoid a breaking change for package users.
+  // ignore: avoid_positional_boolean_parameters
   void changePlayerControlsNotVisible(bool notVisible) {
     setState(() {
       if (notVisible) {

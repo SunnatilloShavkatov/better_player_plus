@@ -1,14 +1,6 @@
 ///Representation of HLS / DASH audio track
 class BetterPlayerAsmsAudioTrack {
-  new({
-    this.id,
-    this.segmentAlignment,
-    this.label,
-    this.language,
-    this.url,
-    this.mimeType,
-    this.isDefault,
-  });
+  new({this.id, this.segmentAlignment, this.label, this.language, this.url, this.mimeType, this.isDefault});
 
   ///Audio index in DASH xml or Id of track inside HLS playlist
   final int? id;

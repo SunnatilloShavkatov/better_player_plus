@@ -10,7 +10,7 @@ class ReusableVideoListWidget extends StatefulWidget {
 
   final VideoListData? videoListData;
   final ReusableVideoListController? videoListController;
-  final Function? canBuildVideo;
+  final bool Function()? canBuildVideo;
 
   @override
   State<ReusableVideoListWidget> createState() => _ReusableVideoListWidgetState();
@@ -30,7 +30,7 @@ class _ReusableVideoListWidgetState extends State<ReusableVideoListWidget> {
 
   @override
   void dispose() {
-    betterPlayerControllerStreamController.close();
+    unawaited(betterPlayerControllerStreamController.close());
     super.dispose();
   }
 
@@ -38,10 +38,12 @@ class _ReusableVideoListWidgetState extends State<ReusableVideoListWidget> {
     if (controller == null) {
       controller = widget.videoListController!.getBetterPlayerController();
       if (controller != null) {
-        controller!.setupDataSource(
-          BetterPlayerDataSource.network(
-            videoListData!.videoUrl,
-            cacheConfiguration: const BetterPlayerCacheConfiguration(useCache: true),
+        unawaited(
+          controller!.setupDataSource(
+            BetterPlayerDataSource.network(
+              videoListData!.videoUrl,
+              cacheConfiguration: const BetterPlayerCacheConfiguration(useCache: true),
+            ),
           ),
         );
         if (!betterPlayerControllerStreamController.isClosed) {
@@ -60,7 +62,7 @@ class _ReusableVideoListWidgetState extends State<ReusableVideoListWidget> {
     if (controller != null && _initialized) {
       controller!.removeEventsListener(onPlayerEvent);
       widget.videoListController!.freeBetterPlayerController(controller);
-      controller!.pause();
+      unawaited(controller!.pause());
       controller = null;
       if (!betterPlayerControllerStreamController.isClosed) {
         betterPlayerControllerStreamController.add(null);
@@ -75,10 +77,10 @@ class _ReusableVideoListWidgetState extends State<ReusableVideoListWidget> {
     }
     if (event.betterPlayerEventType == BetterPlayerEventType.initialized) {
       if (videoListData!.lastPosition != null) {
-        controller!.seekTo(videoListData!.lastPosition!);
+        unawaited(controller!.seekTo(videoListData!.lastPosition!));
       }
       if (videoListData!.wasPlaying!) {
-        controller!.play();
+        unawaited(controller!.play());
       }
     }
   }
@@ -147,21 +149,21 @@ class _ReusableVideoListWidgetState extends State<ReusableVideoListWidget> {
               ElevatedButton(
                 child: const Text('Play'),
                 onPressed: () {
-                  controller!.play();
+                  unawaited(controller!.play());
                 },
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 child: const Text('Pause'),
                 onPressed: () {
-                  controller!.pause();
+                  unawaited(controller!.pause());
                 },
               ),
               const SizedBox(width: 8),
               ElevatedButton(
                 child: const Text('Set max volume'),
                 onPressed: () {
-                  controller!.setVolume(1);
+                  unawaited(controller!.setVolume(1));
                 },
               ),
             ],

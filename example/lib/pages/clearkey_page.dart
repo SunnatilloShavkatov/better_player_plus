@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 
 import 'package:better_player_example/constants.dart';
@@ -29,7 +31,7 @@ class _ClearKeyState extends State<ClearKeyPage> {
     _clearKeyControllerNetwork = BetterPlayerController(betterPlayerConfiguration);
     _clearKeyControllerMemory = BetterPlayerController(betterPlayerConfiguration);
 
-    _setupDataSources();
+    unawaited(_setupDataSources());
 
     super.initState();
   }
@@ -47,7 +49,7 @@ class _ClearKeyState extends State<ClearKeyPage> {
       ),
     );
 
-    _clearKeyControllerFile.setupDataSource(clearKeyDataSourceFile);
+    await _clearKeyControllerFile.setupDataSource(clearKeyDataSourceFile);
 
     final BetterPlayerDataSource clearKeyDataSourceBroken = BetterPlayerDataSource(
       BetterPlayerDataSourceType.file,
@@ -61,7 +63,7 @@ class _ClearKeyState extends State<ClearKeyPage> {
       ),
     );
 
-    _clearKeyControllerBroken.setupDataSource(clearKeyDataSourceBroken);
+    await _clearKeyControllerBroken.setupDataSource(clearKeyDataSourceBroken);
 
     final clearKeyDataSourceNetwork = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
@@ -75,7 +77,7 @@ class _ClearKeyState extends State<ClearKeyPage> {
       ),
     );
 
-    _clearKeyControllerNetwork.setupDataSource(clearKeyDataSourceNetwork);
+    await _clearKeyControllerNetwork.setupDataSource(clearKeyDataSourceNetwork);
 
     final clearKeyDataSourceMemory = BetterPlayerDataSource(
       BetterPlayerDataSourceType.memory,
@@ -90,7 +92,7 @@ class _ClearKeyState extends State<ClearKeyPage> {
       ),
     );
 
-    _clearKeyControllerMemory.setupDataSource(clearKeyDataSourceMemory);
+    await _clearKeyControllerMemory.setupDataSource(clearKeyDataSourceMemory);
   }
 
   @override

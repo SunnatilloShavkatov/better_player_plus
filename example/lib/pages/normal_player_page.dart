@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NormalPlayerPage extends StatefulWidget {
   const NormalPlayerPage({super.key});
@@ -25,7 +27,7 @@ class _NormalPlayerPageState extends State<NormalPlayerPage> {
     );
     _betterPlayerDataSource = BetterPlayerDataSource(BetterPlayerDataSourceType.network, Constants.forBiggerBlazesUrl);
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(_betterPlayerDataSource);
+    unawaited(_betterPlayerController.setupDataSource(_betterPlayerDataSource));
     super.initState();
   }
 

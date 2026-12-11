@@ -27,14 +27,14 @@ class _EventListenerPageState extends State<EventListenerPage> {
       Constants.elephantDreamVideoUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(dataSource);
+    unawaited(_betterPlayerController.setupDataSource(dataSource));
     _betterPlayerController.addEventsListener(_handleEvent);
     super.initState();
   }
 
   @override
   void dispose() {
-    _eventStreamController.close();
+    unawaited(_eventStreamController.close());
     _betterPlayerController.removeEventsListener(_handleEvent);
     super.dispose();
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'dart:io';
 
 import 'package:better_player_example/constants.dart';
@@ -23,7 +25,7 @@ class _MemoryPlayerPageState extends State<MemoryPlayerPage> {
     );
 
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _setupDataSource();
+    unawaited(_setupDataSource());
     super.initState();
   }
 
@@ -33,7 +35,7 @@ class _MemoryPlayerPageState extends State<MemoryPlayerPage> {
 
     final List<int> bytes = file.readAsBytesSync().buffer.asUint8List();
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource.memory(bytes, videoExtension: 'mp4');
-    _betterPlayerController.setupDataSource(dataSource);
+    await _betterPlayerController.setupDataSource(dataSource);
   }
 
   @override
@@ -45,7 +47,7 @@ class _MemoryPlayerPageState extends State<MemoryPlayerPage> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'Memory player with plays video from bytes list. In this example'
+            'Memory player with plays video from bytes list. In this example '
             'file bytes are read to list and then used in player.',
             style: TextStyle(fontSize: 16),
           ),

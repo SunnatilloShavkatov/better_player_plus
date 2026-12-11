@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +26,7 @@ class _ResolutionsPageState extends State<ResolutionsPage> {
       resolutions: Constants.exampleResolutionsUrls,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(dataSource);
+    unawaited(_betterPlayerController.setupDataSource(dataSource));
     super.initState();
   }
 

@@ -49,7 +49,7 @@ mixin RenderVisibilityDetectorBase on RenderObject {
     // of `addPostFrameCallback` or `scheduleFrameCallback` so that work will
     // be done even if a new frame isn't scheduled and without unnecessarily
     // scheduling a new frame.
-    SchedulerBinding.instance.scheduleTask<void>(_processCallbacks, Priority.touch);
+    unawaited(SchedulerBinding.instance.scheduleTask<void>(_processCallbacks, Priority.touch));
   }
 
   /// Executes visibility callbacks for all updated instances.
@@ -264,11 +264,7 @@ mixin RenderVisibilityDetectorBase on RenderObject {
 /// The [RenderObject] corresponding to the [VisibilityDetector] widget.
 class RenderVisibilityDetector extends RenderProxyBox with RenderVisibilityDetectorBase {
   /// Constructor.  See the corresponding properties for parameter details.
-  new({
-    RenderBox? child,
-    required this.key,
-    required VisibilityChangedCallback? onVisibilityChanged,
-  }) : super(child) {
+  new({RenderBox? child, required this.key, required VisibilityChangedCallback? onVisibilityChanged}) : super(child) {
     _onVisibilityChanged = onVisibilityChanged;
   }
 
@@ -282,14 +278,11 @@ class RenderVisibilityDetector extends RenderProxyBox with RenderVisibilityDetec
 /// The [RenderObject] corresponding to the [SliverVisibilityDetector] widget.
 ///
 /// [RenderSliverVisibilityDetector] is a bridge between
-/// [SliverVisibilityDetector] and [VisibilityDetectorLayer].
+/// [SliverVisibilityDetector] and `VisibilityDetectorLayer`.
 class RenderSliverVisibilityDetector extends RenderProxySliver with RenderVisibilityDetectorBase {
   /// Constructor.  See the corresponding properties for parameter details.
-  new({
-    RenderSliver? sliver,
-    required this.key,
-    required VisibilityChangedCallback? onVisibilityChanged,
-  }) : super(sliver) {
+  new({RenderSliver? sliver, required this.key, required VisibilityChangedCallback? onVisibilityChanged})
+    : super(sliver) {
     _onVisibilityChanged = onVisibilityChanged;
   }
 

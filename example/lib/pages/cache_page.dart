@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,25 +59,25 @@ class _CachePageState extends State<CachePage> {
         TextButton(
           child: const Text('Start pre cache'),
           onPressed: () {
-            _betterPlayerController.preCache(_betterPlayerDataSource);
+            unawaited(_betterPlayerController.preCache(_betterPlayerDataSource));
           },
         ),
         TextButton(
           child: const Text('Stop pre cache'),
           onPressed: () {
-            _betterPlayerController.stopPreCache(_betterPlayerDataSource);
+            unawaited(_betterPlayerController.stopPreCache(_betterPlayerDataSource));
           },
         ),
         TextButton(
           child: const Text('Play video'),
           onPressed: () {
-            _betterPlayerController.setupDataSource(_betterPlayerDataSource);
+            unawaited(_betterPlayerController.setupDataSource(_betterPlayerDataSource));
           },
         ),
         TextButton(
           child: const Text('Clear cache'),
           onPressed: () {
-            _betterPlayerController.clearCache();
+            unawaited(_betterPlayerController.clearCache());
           },
         ),
       ],

@@ -2,14 +2,7 @@ import 'package:better_player_plus/src/configuration/better_player_drm_type.dart
 
 ///Configuration of DRM used to protect data source
 class BetterPlayerDrmConfiguration {
-  new({
-    this.drmType,
-    this.token,
-    this.licenseUrl,
-    this.certificateUrl,
-    this.headers,
-    this.clearKey,
-  });
+  new({this.drmType, this.token, this.licenseUrl, this.certificateUrl, this.headers, this.clearKey});
 
   ///Type of DRM
   final BetterPlayerDrmType? drmType;

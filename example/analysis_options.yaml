@@ -1,14 +1,9 @@
-include: package:flutter_lints/flutter.yaml
+include: package:analysis_lints/analysis_options.yaml
 
 formatter:
   page_width: 120
 
 analyzer:
-  errors:
-    unawaited_futures: ignore
-    cascade_invocations: ignore
-    flutter_style_todos: ignore
-    discarded_futures: ignore
   exclude:
     - build/**
     - android/**

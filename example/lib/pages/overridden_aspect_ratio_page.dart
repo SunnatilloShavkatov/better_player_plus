@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +22,7 @@ class _OverriddenAspectRatioPageState extends State<OverriddenAspectRatioPage> {
       Constants.forBiggerBlazesUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(dataSource);
+    unawaited(_betterPlayerController.setupDataSource(dataSource));
     _betterPlayerController.setOverriddenAspectRatio(1);
     super.initState();
   }

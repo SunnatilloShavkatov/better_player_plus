@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +25,7 @@ class _ControllerControlsPageState extends State<ControllerControlsPage> {
       Constants.elephantDreamVideoUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(dataSource);
+    unawaited(_betterPlayerController.setupDataSource(dataSource));
     super.initState();
   }
 
@@ -36,7 +38,7 @@ class _ControllerControlsPageState extends State<ControllerControlsPage> {
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'Control player with BetterPlayerController. You can control all'
+            'Control player with BetterPlayerController. You can control all '
             'aspects of player without using UI of player.',
             style: TextStyle(fontSize: 16),
           ),

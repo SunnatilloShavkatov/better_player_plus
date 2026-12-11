@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:better_player_plus/src/configuration/better_player_controls_configuration.dart';
 import 'package:better_player_plus/src/controls/better_player_clickable_widget.dart';
 import 'package:better_player_plus/src/controls/better_player_controls_state.dart';
@@ -13,13 +14,11 @@ import 'package:better_player_plus/src/video_player/video_player.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BetterPlayerMaterialControls extends StatefulWidget {
-  const new({
-    super.key,
-    required this.onControlsVisibilityChanged,
-    required this.controlsConfiguration,
-  });
+  const new({super.key, required this.onControlsVisibilityChanged, required this.controlsConfiguration});
 
   ///Callback used to send information if player bar is hidden or not
+  // Matches the public customControlsBuilder visibility callback type.
+  // ignore: avoid_positional_boolean_parameters
   final void Function(bool visbility) onControlsVisibilityChanged;
 
   ///Controls config
@@ -109,7 +108,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
     _hideTimer?.cancel();
     _initTimer?.cancel();
     _showAfterExpandCollapseTimer?.cancel();
-    _controlsVisibilityStreamSubscription?.cancel();
+    unawaited(_controlsVisibilityStreamSubscription?.cancel());
   }
 
   @override
@@ -121,7 +120,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
 
     if (oldController != _betterPlayerController) {
       _dispose();
-      _initialize();
+      unawaited(_initialize());
     }
 
     super.didChangeDependencies();
@@ -142,7 +141,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
             if (_controlsConfiguration.enableRetry)
               TextButton(
                 onPressed: () {
-                  _betterPlayerController!.retryDataSource();
+                  unawaited(_betterPlayerController!.retryDataSource());
                 },
                 child: Text(
                   _betterPlayerController!.translations.generalRetry,
@@ -187,7 +186,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
 
   Widget _buildPipButton() => BetterPlayerMaterialClickableWidget(
     onTap: () {
-      betterPlayerController!.enablePictureInPicture(betterPlayerController!.betterPlayerGlobalKey!);
+      unawaited(betterPlayerController!.enablePictureInPicture(betterPlayerController!.betterPlayerGlobalKey!));
     },
     child: Padding(
       padding: const EdgeInsets.all(8),
@@ -418,10 +417,10 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
     onTap: () {
       cancelAndRestartTimer();
       if (_latestValue!.volume == 0) {
-        _betterPlayerController!.setVolume(_latestVolume ?? 0.5);
+        unawaited(_betterPlayerController!.setVolume(_latestVolume ?? 0.5));
       } else {
         _latestVolume = controller!.value.volume;
-        _betterPlayerController!.setVolume(0);
+        unawaited(_betterPlayerController!.setVolume(0));
       }
     },
     child: AnimatedOpacity(
@@ -532,16 +531,16 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
     if (_controller!.value.isPlaying) {
       changePlayerControlsNotVisible(false);
       _hideTimer?.cancel();
-      _betterPlayerController!.pause();
+      unawaited(_betterPlayerController!.pause());
     } else {
       cancelAndRestartTimer();
 
       if (!_controller!.value.initialized) {
       } else {
         if (isFinished) {
-          _betterPlayerController!.seekTo(Duration.zero);
+          unawaited(_betterPlayerController!.seekTo(Duration.zero));
         }
-        _betterPlayerController!.play();
+        unawaited(_betterPlayerController!.play());
         _betterPlayerController!.cancelNextVideoTimer();
       }
     }

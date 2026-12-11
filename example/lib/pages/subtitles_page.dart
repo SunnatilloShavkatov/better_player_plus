@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_example/utils.dart';
 import 'package:better_player_plus/better_player_plus.dart';
@@ -27,7 +29,7 @@ class _SubtitlesPageState extends State<SubtitlesPage> {
         debugPrint('Current subtitle line: ${_betterPlayerController.renderedSubtitle}');
       }
     });
-    _setupDataSource();
+    unawaited(_setupDataSource());
     super.initState();
   }
 
@@ -42,7 +44,7 @@ class _SubtitlesPageState extends State<SubtitlesPage> {
         selectedByDefault: true,
       ),
     );
-    _betterPlayerController.setupDataSource(dataSource);
+    await _betterPlayerController.setupDataSource(dataSource);
   }
 
   @override

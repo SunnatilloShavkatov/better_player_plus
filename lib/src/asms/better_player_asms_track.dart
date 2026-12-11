@@ -3,15 +3,7 @@ import 'package:flutter/foundation.dart';
 /// Represents HLS / DASH track which can be played within player
 @immutable
 class BetterPlayerAsmsTrack {
-  const new(
-    this.id,
-    this.width,
-    this.height,
-    this.bitrate,
-    this.frameRate,
-    this.codecs,
-    this.mimeType,
-  );
+  const new(this.id, this.width, this.height, this.bitrate, this.frameRate, this.codecs, this.mimeType);
 
   factory defaultTrack() => const BetterPlayerAsmsTrack('', 0, 0, 0, 0, '', '');
 

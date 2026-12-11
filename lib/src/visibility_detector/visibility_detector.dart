@@ -6,7 +6,10 @@
 
 import 'dart:math' show max;
 
+import 'package:better_player_plus/better_player_plus.dart' show VisibilityDetectorController;
 import 'package:better_player_plus/src/visibility_detector/render_visibility_detector.dart';
+import 'package:better_player_plus/src/visibility_detector/visibility_detector_controller.dart'
+    show VisibilityDetectorController;
 import 'package:flutter/widgets.dart';
 
 /// A [VisibilityDetector] widget fires a specified callback when the widget

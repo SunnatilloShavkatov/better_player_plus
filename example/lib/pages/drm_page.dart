@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +32,7 @@ class _DrmPageState extends State<DrmPage> {
       ),
     );
     _tokenController = BetterPlayerController(betterPlayerConfiguration);
-    _tokenController.setupDataSource(tokenDataSource);
+    unawaited(_tokenController.setupDataSource(tokenDataSource));
 
     _widevineController = BetterPlayerController(betterPlayerConfiguration);
     final BetterPlayerDataSource widevineDataSource = BetterPlayerDataSource(
@@ -42,7 +44,7 @@ class _DrmPageState extends State<DrmPage> {
         headers: {'Test': 'Test2'},
       ),
     );
-    _widevineController.setupDataSource(widevineDataSource);
+    unawaited(_widevineController.setupDataSource(widevineDataSource));
 
     _fairplayController = BetterPlayerController(betterPlayerConfiguration);
     final BetterPlayerDataSource fairplayDataSource = BetterPlayerDataSource(
@@ -54,7 +56,7 @@ class _DrmPageState extends State<DrmPage> {
         licenseUrl: Constants.fairplayLicenseUrl,
       ),
     );
-    _fairplayController.setupDataSource(fairplayDataSource);
+    unawaited(_fairplayController.setupDataSource(fairplayDataSource));
 
     super.initState();
   }

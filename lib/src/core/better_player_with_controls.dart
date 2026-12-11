@@ -42,7 +42,7 @@ class _BetterPlayerWithControlsState extends State<BetterPlayerWithControls> {
   @override
   void didUpdateWidget(BetterPlayerWithControls oldWidget) {
     if (oldWidget.controller != widget.controller) {
-      _controllerEventSubscription?.cancel();
+      unawaited(_controllerEventSubscription?.cancel());
       _controllerEventSubscription = widget.controller?.controllerEventStream.listen(_onControllerChanged);
     }
     super.didUpdateWidget(oldWidget);
@@ -50,8 +50,8 @@ class _BetterPlayerWithControlsState extends State<BetterPlayerWithControls> {
 
   @override
   void dispose() {
-    playerVisibilityStreamController.close();
-    _controllerEventSubscription?.cancel();
+    unawaited(playerVisibilityStreamController.close());
+    unawaited(_controllerEventSubscription?.cancel());
     super.dispose();
   }
 
@@ -179,6 +179,8 @@ class _BetterPlayerWithControlsState extends State<BetterPlayerWithControls> {
     controlsConfiguration: controlsConfiguration,
   );
 
+  // Passed as the public customControlsBuilder visibility callback, so the type is fixed.
+  // ignore: avoid_positional_boolean_parameters
   void onControlsVisibilityChanged(bool state) {
     playerVisibilityStreamController.add(state);
   }
@@ -294,7 +296,7 @@ class _BetterPlayerVideoFitWidgetState extends State<_BetterPlayerVideoFitWidget
     final String gravity = _gravityForBoxFit(boxFit);
     if (_lastAppliedGravity != gravity) {
       _lastAppliedGravity = gravity;
-      controller?.setAspectRatio(gravity);
+      unawaited(controller?.setAspectRatio(gravity));
     }
   }
 
@@ -347,7 +349,7 @@ class _BetterPlayerVideoFitWidgetState extends State<_BetterPlayerVideoFitWidget
     if (_initializedListener != null) {
       widget.betterPlayerController.videoPlayerController?.removeListener(_initializedListener!);
     }
-    _controllerEventSubscription?.cancel();
+    unawaited(_controllerEventSubscription?.cancel());
     super.dispose();
   }
 }

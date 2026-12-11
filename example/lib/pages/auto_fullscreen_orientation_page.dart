@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +26,7 @@ class _AutoFullscreenOrientationPageState extends State<AutoFullscreenOrientatio
       Constants.forBiggerBlazesUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
-    _betterPlayerController.setupDataSource(dataSource);
+    unawaited(_betterPlayerController.setupDataSource(dataSource));
     super.initState();
   }
 
@@ -53,7 +55,7 @@ class _AutoFullscreenOrientationPageState extends State<AutoFullscreenOrientatio
               BetterPlayerDataSourceType.network,
               Constants.forBiggerBlazesUrl,
             );
-            _betterPlayerController.setupDataSource(dataSource);
+            unawaited(_betterPlayerController.setupDataSource(dataSource));
           },
         ),
         ElevatedButton(
@@ -63,7 +65,7 @@ class _AutoFullscreenOrientationPageState extends State<AutoFullscreenOrientatio
               BetterPlayerDataSourceType.network,
               Constants.verticalVideoUrl,
             );
-            _betterPlayerController.setupDataSource(dataSource);
+            await _betterPlayerController.setupDataSource(dataSource);
           },
         ),
       ],
