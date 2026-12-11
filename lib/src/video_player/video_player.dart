@@ -600,14 +600,14 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     await _videoPlayerPlatform.setTrackParameters(_textureId, width, height, bitrate);
   }
 
-  Future<void> setAutomaticPictureInPicture(bool enabled) async {
+  Future<void> setAutomaticPictureInPicture({required bool enabled}) async {
     if (!_creatingCompleter.isCompleted) {
       await _creatingCompleter.future;
     }
     if (_isDisposed) {
       return;
     }
-    await _videoPlayerPlatform.setAutomaticPictureInPicture(_textureId, enabled);
+    await _videoPlayerPlatform.setAutomaticPictureInPicture(_textureId, enabled: enabled);
   }
 
   Future<void> enablePictureInPicture({double? top, double? left, double? width, double? height}) async {

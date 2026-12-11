@@ -268,7 +268,7 @@ class BetterPlayerController {
     if (defaultTargetPlatform == TargetPlatform.iOS) {
       unawaited(
         videoPlayerController
-            ?.setAutomaticPictureInPicture(betterPlayerConfiguration.controlsConfiguration.enablePip)
+            ?.setAutomaticPictureInPicture(enabled: betterPlayerConfiguration.controlsConfiguration.enablePip)
             .catchError((Object exception) => BetterPlayerUtils.log('Failed to configure automatic PiP: $exception')),
       );
     }

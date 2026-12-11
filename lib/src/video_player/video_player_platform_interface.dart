@@ -143,7 +143,7 @@ abstract class VideoPlayerPlatform {
   ///Enables PiP mode.
   /// iOS: whether the system may start Picture in Picture on its own when the
   /// app goes to the background.
-  Future<void> setAutomaticPictureInPicture(int? textureId, bool enabled) {
+  Future<void> setAutomaticPictureInPicture(int? textureId, {required bool enabled}) {
     throw UnimplementedError('setAutomaticPictureInPicture() has not been implemented.');
   }
 

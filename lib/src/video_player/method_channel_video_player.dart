@@ -155,7 +155,7 @@ class MethodChannelVideoPlayer extends VideoPlayerPlatform {
   }
 
   @override
-  Future<void> setAutomaticPictureInPicture(int? textureId, bool enabled) => _channel.invokeMethod<void>(
+  Future<void> setAutomaticPictureInPicture(int? textureId, {required bool enabled}) => _channel.invokeMethod<void>(
     'setAutomaticPictureInPicture',
     <String, dynamic>{'textureId': textureId, 'enabled': enabled},
   );
