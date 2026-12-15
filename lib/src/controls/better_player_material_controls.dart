@@ -17,8 +17,7 @@ class BetterPlayerMaterialControls extends StatefulWidget {
   const new({super.key, required this.onControlsVisibilityChanged, required this.controlsConfiguration});
 
   ///Callback used to send information if player bar is hidden or not
-  // Matches the public customControlsBuilder visibility callback type.
-  final void Function(bool visbility) onControlsVisibilityChanged;
+  final void Function({required bool visibility}) onControlsVisibilityChanged;
 
   ///Controls config
   final BetterPlayerControlsConfiguration controlsConfiguration;
@@ -64,7 +63,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
         if (BetterPlayerMultipleGestureDetector.of(context) != null) {
           BetterPlayerMultipleGestureDetector.of(context)!.onTap?.call();
         }
-        controlsNotVisible ? cancelAndRestartTimer() : changePlayerControlsNotVisible(true);
+        controlsNotVisible ? cancelAndRestartTimer() : changePlayerControlsNotVisible(notVisible: true);
       },
       onDoubleTap: () {
         if (BetterPlayerMultipleGestureDetector.of(context) != null) {
@@ -360,13 +359,13 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
         if (isFinished) {
           if (_latestValue != null && _latestValue!.isPlaying) {
             if (_displayTapped) {
-              changePlayerControlsNotVisible(true);
+              changePlayerControlsNotVisible(notVisible: true);
             } else {
               cancelAndRestartTimer();
             }
           } else {
             _onPlayPause();
-            changePlayerControlsNotVisible(true);
+            changePlayerControlsNotVisible(notVisible: true);
           }
         } else {
           _onPlayPause();
@@ -498,7 +497,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
     _hideTimer?.cancel();
     _startHideTimer();
 
-    changePlayerControlsNotVisible(false);
+    changePlayerControlsNotVisible(notVisible: false);
     _displayTapped = true;
   }
 
@@ -516,7 +515,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
         if (!mounted) {
           return;
         }
-        changePlayerControlsNotVisible(false);
+        changePlayerControlsNotVisible(notVisible: false);
       });
     }
 
@@ -524,7 +523,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
       if (controlsNotVisible == !state) {
         return;
       }
-      changePlayerControlsNotVisible(!state);
+      changePlayerControlsNotVisible(notVisible: !state);
       if (!controlsNotVisible) {
         cancelAndRestartTimer();
       }
@@ -532,7 +531,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
   }
 
   void _onExpandCollapse() {
-    changePlayerControlsNotVisible(true);
+    changePlayerControlsNotVisible(notVisible: true);
     _betterPlayerController!.toggleFullScreen();
     _showAfterExpandCollapseTimer?.cancel();
     _showAfterExpandCollapseTimer = Timer(_controlsConfiguration.controlsHideTime, () {
@@ -551,7 +550,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
     }
 
     if (_controller!.value.isPlaying) {
-      changePlayerControlsNotVisible(false);
+      changePlayerControlsNotVisible(notVisible: false);
       _hideTimer?.cancel();
       unawaited(_betterPlayerController!.pause());
     } else {
@@ -576,7 +575,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
       if (!mounted) {
         return;
       }
-      changePlayerControlsNotVisible(true);
+      changePlayerControlsNotVisible(notVisible: true);
     });
   }
 
@@ -586,7 +585,7 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
         setState(() {
           _latestValue = _controller!.value;
           if (isVideoFinished(_latestValue) && _betterPlayerController?.isLiveStream() == false) {
-            changePlayerControlsNotVisible(false);
+            changePlayerControlsNotVisible(notVisible: false);
           }
         });
       }
@@ -617,9 +616,9 @@ class _BetterPlayerMaterialControlsState extends BetterPlayerControlsState<Bette
   );
 
   void _onPlayerHide() {
-    _betterPlayerController!.toggleControlsVisibility(!controlsNotVisible);
-    _betterPlayerController!.setControlsVisibility(!controlsNotVisible);
-    widget.onControlsVisibilityChanged(!controlsNotVisible);
+    _betterPlayerController!.toggleControlsVisibility(isVisible: !controlsNotVisible);
+    _betterPlayerController!.setControlsVisibility(isVisible: !controlsNotVisible);
+    widget.onControlsVisibilityChanged(visibility: !controlsNotVisible);
   }
 
   Widget? _buildLoadingWidget() {

@@ -22,7 +22,7 @@ void main() {
           body: BetterPlayerControllerProvider(
             controller: controller,
             child: BetterPlayerCupertinoControls(
-              onControlsVisibilityChanged: (_) {},
+              onControlsVisibilityChanged: ({required bool visibility}) {},
               controlsConfiguration: configuration,
             ),
           ),

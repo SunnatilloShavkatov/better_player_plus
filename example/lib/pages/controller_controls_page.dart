@@ -54,13 +54,13 @@ class _ControllerControlsPageState extends State<ControllerControlsPage> {
             TextButton(
               child: const Text('Hide controls'),
               onPressed: () {
-                _betterPlayerController.setControlsVisibility(false);
+                _betterPlayerController.setControlsVisibility(isVisible: false);
               },
             ),
             TextButton(
               child: const Text('Show controls'),
               onPressed: () {
-                _betterPlayerController.setControlsVisibility(true);
+                _betterPlayerController.setControlsVisibility(isVisible: true);
               },
             ),
           ],

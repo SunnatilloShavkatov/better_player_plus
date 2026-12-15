@@ -157,8 +157,7 @@ class BetterPlayerControlsConfiguration {
   ///Parameter used to build custom controls
   final Widget Function(
     BetterPlayerController controller,
-    // Public API kept positional to avoid a breaking change for package users.
-    void Function(bool visibility) onPlayerVisibilityChanged,
+    void Function({required bool visibility}) onPlayerVisibilityChanged,
     BetterPlayerControlsConfiguration controlsConfiguration,
   )?
   customControlsBuilder;

@@ -493,8 +493,7 @@ abstract class BetterPlayerControlsState<T extends StatefulWidget> extends State
   Widget buildLTRDirectionality(Widget child) => Directionality(textDirection: TextDirection.ltr, child: child);
 
   ///Called when player controls visibility should be changed.
-  // Public API kept positional to avoid a breaking change for package users.
-  void changePlayerControlsNotVisible(bool notVisible) {
+  void changePlayerControlsNotVisible({required bool notVisible}) {
     if (!mounted) {
       return;
     }

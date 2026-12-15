@@ -180,8 +180,8 @@ class _BetterPlayerWithControlsState extends State<BetterPlayerWithControls> {
   );
 
   // Passed as the public customControlsBuilder visibility callback, so the type is fixed.
-  void onControlsVisibilityChanged(bool state) {
-    playerVisibilityStreamController.add(state);
+  void onControlsVisibilityChanged({required bool visibility}) {
+    playerVisibilityStreamController.add(visibility);
   }
 }
 

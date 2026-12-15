@@ -515,7 +515,7 @@ class BetterPlayerController {
   ///Initializes video based on configuration. Invoke actions which need to be
   ///run on player start.
   Future<void> _initializeVideo() async {
-    unawaited(setLooping(betterPlayerConfiguration.looping));
+    unawaited(setLooping(looping: betterPlayerConfiguration.looping));
     unawaited(updateAspectRatioIOS(betterPlayerConfiguration.aspectRatioIOS ?? AspectRatioTypeIOS.fill));
     if (_videoEventStreamSubscription != null) {
       unawaited(_videoEventStreamSubscription!.cancel());
@@ -604,13 +604,12 @@ class BetterPlayerController {
   }
 
   ///Enables/disables looping (infinity playback) mode.
-  // Public API kept positional to avoid a breaking change for package users.
-  Future<void> setLooping(bool looping) async {
+  Future<void> setLooping({required bool looping}) async {
     if (videoPlayerController == null) {
       throw StateError('The data source has not been initialized');
     }
 
-    await videoPlayerController!.setLooping(looping);
+    await videoPlayerController!.setLooping(looping: looping);
   }
 
   ///Stop video playback.
@@ -699,13 +698,12 @@ class BetterPlayerController {
 
   ///Show or hide controls manually
   // Public API kept positional to avoid a breaking change for package users.
-  void setControlsVisibility(bool isVisible) {
+  void setControlsVisibility({required bool isVisible}) {
     _controlsVisibilityStreamController.add(isVisible);
   }
 
   ///Enable/disable controls (when enabled = false, controls will be always hidden)
-  // Public API kept positional to avoid a breaking change for package users.
-  void setControlsEnabled(bool enabled) {
+  void setControlsEnabled({required bool enabled}) {
     if (!enabled) {
       _controlsVisibilityStreamController.add(false);
     }
@@ -714,8 +712,7 @@ class BetterPlayerController {
 
   ///Internal method, used to trigger CONTROLS_VISIBLE or CONTROLS_HIDDEN event
   ///once controls state changed.
-  // Public API kept positional to avoid a breaking change for package users.
-  void toggleControlsVisibility(bool isVisible) {
+  void toggleControlsVisibility({required bool isVisible}) {
     _postEvent(
       isVisible
           ? BetterPlayerEvent(BetterPlayerEventType.controlsVisible)
@@ -765,7 +762,7 @@ class BetterPlayerController {
         exitFullScreen();
       }
       if (_wasControlsEnabledBeforePiP) {
-        setControlsEnabled(true);
+        setControlsEnabled(enabled: true);
       }
       videoPlayerController?.refresh();
     }
@@ -1042,7 +1039,7 @@ class BetterPlayerController {
     if (isPipSupported) {
       _wasInFullScreenBeforePiP = _isFullScreen;
       _wasControlsEnabledBeforePiP = _controlsEnabled;
-      setControlsEnabled(false);
+      setControlsEnabled(enabled: false);
       if (Platform.isAndroid) {
         _wasInFullScreenBeforePiP = _isFullScreen;
         await videoPlayerController?.enablePictureInPicture(left: 0, top: 0, width: 0, height: 0);
@@ -1145,7 +1142,7 @@ class BetterPlayerController {
 
   ///Setup controls always visible mode
   // Public API kept positional to avoid a breaking change for package users.
-  void setControlsAlwaysVisible(bool controlsAlwaysVisible) {
+  void setControlsAlwaysVisible({required bool controlsAlwaysVisible}) {
     _controlsAlwaysVisible = controlsAlwaysVisible;
     _controlsVisibilityStreamController.add(controlsAlwaysVisible);
   }
@@ -1178,12 +1175,12 @@ class BetterPlayerController {
 
   ///Enable or disable audio mixing with other sound within device.
   // Public API kept positional to avoid a breaking change for package users.
-  void setMixWithOthers(bool mixWithOthers) {
+  void setMixWithOthers({required bool mixWithOthers}) {
     if (videoPlayerController == null) {
       throw StateError('The data source has not been initialized');
     }
 
-    videoPlayerController!.setMixWithOthers(mixWithOthers);
+    videoPlayerController!.setMixWithOthers(mixWithOthers: mixWithOthers);
   }
 
   ///Clear all cached data. Video player controller must be initialized to

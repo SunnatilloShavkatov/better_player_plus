@@ -45,12 +45,18 @@ void main() {
     (
       'Material',
       (BetterPlayerControlsConfiguration configuration) =>
-          BetterPlayerMaterialControls(onControlsVisibilityChanged: (_) {}, controlsConfiguration: configuration),
+          BetterPlayerMaterialControls(
+            onControlsVisibilityChanged: ({required bool visibility}) {},
+            controlsConfiguration: configuration,
+          ),
     ),
     (
       'Cupertino',
       (BetterPlayerControlsConfiguration configuration) =>
-          BetterPlayerCupertinoControls(onControlsVisibilityChanged: (_) {}, controlsConfiguration: configuration),
+          BetterPlayerCupertinoControls(
+            onControlsVisibilityChanged: ({required bool visibility}) {},
+            controlsConfiguration: configuration,
+          ),
     ),
   ]) {
     testWidgets('$name retry button does not leak an uncaught error when the source still fails', (

@@ -431,7 +431,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   /// Sets whether or not the video should loop after playing once. See also
   /// [VideoPlayerValue.isLooping].
   // Public API kept positional to avoid a breaking change for package users.
-  Future<void> setLooping(bool looping) async {
+  Future<void> setLooping({required bool looping}) async {
     value = value.copyWith(isLooping: looping);
     await _applyLooping();
   }
@@ -452,7 +452,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     if (!_created || _isDisposed) {
       return;
     }
-    await _videoPlayerPlatform.setLooping(_textureId, value.isLooping);
+    await _videoPlayerPlatform.setLooping(_textureId, looping: value.isLooping);
   }
 
   Future<void> _applyAspectRatio() async {
@@ -642,8 +642,8 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   }
 
   // Public API kept positional to avoid a breaking change for package users.
-  void setMixWithOthers(bool mixWithOthers) {
-    unawaited(_videoPlayerPlatform.setMixWithOthers(_textureId, mixWithOthers));
+  void setMixWithOthers({required bool mixWithOthers}) {
+    unawaited(_videoPlayerPlatform.setMixWithOthers(_textureId, mixWithOthers: mixWithOthers));
   }
 
   static Future<void> clearCache() => _videoPlayerPlatform.clearCache();

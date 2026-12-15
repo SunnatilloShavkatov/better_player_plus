@@ -53,7 +53,9 @@ class _ControlsAlwaysVisiblePageState extends State<ControlsAlwaysVisiblePage> {
         ),
         ElevatedButton(
           onPressed: () {
-            _betterPlayerController.setControlsAlwaysVisible(!_betterPlayerController.controlsAlwaysVisible);
+            _betterPlayerController.setControlsAlwaysVisible(
+              controlsAlwaysVisible: !_betterPlayerController.controlsAlwaysVisible,
+            );
           },
           child: const Text('Toggle always visible controls'),
         ),

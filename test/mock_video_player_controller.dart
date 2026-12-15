@@ -26,7 +26,7 @@ class MockVideoPlayerController extends VideoPlayerController {
   }
 
   @override
-  Future<void> setLooping(bool looping) async {
+  Future<void> setLooping({required bool looping}) async {
     isLoopingState = looping;
   }
 

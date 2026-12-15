@@ -90,8 +90,7 @@ abstract class VideoPlayerPlatform {
   }
 
   /// Sets the looping attribute of the video.
-  // Platform interface signature kept to avoid breaking platform implementations.
-  Future<void> setLooping(int? textureId, bool looping) {
+  Future<void> setLooping(int? textureId, {required bool looping}) {
     throw UnimplementedError('setLooping() has not been implemented.');
   }
 
@@ -164,7 +163,7 @@ abstract class VideoPlayerPlatform {
   }
 
   // Platform interface signature kept to avoid breaking platform implementations.
-  Future<void> setMixWithOthers(int? textureId, bool mixWithOthers) {
+  Future<void> setMixWithOthers(int? textureId, {required bool mixWithOthers}) {
     throw UnimplementedError('setMixWithOthers() has not been implemented.');
   }
 

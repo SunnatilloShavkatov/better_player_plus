@@ -170,9 +170,9 @@ void main() {
 
       betterPlayerMockController.videoPlayerController = mockVideoPlayerController;
       expect(mockVideoPlayerController.isLoopingState, false);
-      unawaited(betterPlayerMockController.setLooping(true));
+      unawaited(betterPlayerMockController.setLooping(looping: true));
       expect(mockVideoPlayerController.isLoopingState, true);
-      unawaited(betterPlayerMockController.setLooping(false));
+      unawaited(betterPlayerMockController.setLooping(looping: false));
       expect(mockVideoPlayerController.isLoopingState, false);
     });
 
@@ -189,11 +189,11 @@ void main() {
         }
       });
       betterPlayerMockController
-        ..setControlsVisibility(false)
-        ..setControlsVisibility(false)
-        ..setControlsVisibility(true)
-        ..setControlsVisibility(true)
-        ..setControlsVisibility(false);
+        ..setControlsVisibility(isVisible: false)
+        ..setControlsVisibility(isVisible: false)
+        ..setControlsVisibility(isVisible: true)
+        ..setControlsVisibility(isVisible: true)
+        ..setControlsVisibility(isVisible: false);
       await Future.delayed(const Duration(milliseconds: 100), () {});
       expect(hideCalls, 3);
       expect(showCalls, 2);
@@ -207,12 +207,12 @@ void main() {
         hideCalls += 1;
       });
       betterPlayerMockController
-        ..setControlsEnabled(false)
-        ..setControlsEnabled(false);
+        ..setControlsEnabled(enabled: false)
+        ..setControlsEnabled(enabled: false);
       await Future.delayed(const Duration(milliseconds: 100), () {});
       expect(hideCalls, 2);
       expect(betterPlayerMockController.controlsEnabled, false);
-      betterPlayerMockController.setControlsEnabled(true);
+      betterPlayerMockController.setControlsEnabled(enabled: true);
       expect(betterPlayerMockController.controlsEnabled, true);
     });
 
@@ -230,9 +230,9 @@ void main() {
             controlsHiddenEventCount += 1;
           }
         })
-        ..toggleControlsVisibility(false)
-        ..toggleControlsVisibility(true)
-        ..toggleControlsVisibility(true);
+        ..toggleControlsVisibility(isVisible: false)
+        ..toggleControlsVisibility(isVisible: true)
+        ..toggleControlsVisibility(isVisible: true);
       await Future.delayed(const Duration(milliseconds: 100), () {});
       expect(controlsVisibleEventCount, 2);
       expect(controlsHiddenEventCount, 1);

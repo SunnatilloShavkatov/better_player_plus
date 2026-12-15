@@ -29,7 +29,7 @@ class BetterPlayerListVideoPlayerController {
   }
 
   // Public API kept positional to avoid a breaking change for package users.
-  void setMixWithOthers(bool mixWithOthers) {
-    innerBetterPlayerController?.setMixWithOthers(mixWithOthers);
+  void setMixWithOthers({required bool mixWithOthers}) {
+    innerBetterPlayerController?.setMixWithOthers(mixWithOthers: mixWithOthers);
   }
 }

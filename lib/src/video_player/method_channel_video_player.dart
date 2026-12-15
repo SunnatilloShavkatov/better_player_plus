@@ -104,7 +104,7 @@ class MethodChannelVideoPlayer extends VideoPlayerPlatform {
   }
 
   @override
-  Future<void> setLooping(int? textureId, bool looping) =>
+  Future<void> setLooping(int? textureId, {required bool looping}) =>
       _channel.invokeMethod<void>('setLooping', <String, dynamic>{'textureId': textureId, 'looping': looping});
 
   @override
@@ -185,7 +185,7 @@ class MethodChannelVideoPlayer extends VideoPlayerPlatform {
   );
 
   @override
-  Future<void> setMixWithOthers(int? textureId, bool mixWithOthers) => _channel.invokeMethod<void>(
+  Future<void> setMixWithOthers(int? textureId, {required bool mixWithOthers}) => _channel.invokeMethod<void>(
     'setMixWithOthers',
     <String, dynamic>{'textureId': textureId, 'mixWithOthers': mixWithOthers},
   );
