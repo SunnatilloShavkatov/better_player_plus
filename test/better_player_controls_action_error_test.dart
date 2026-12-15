@@ -44,19 +44,17 @@ void main() {
   for (final (String name, Widget Function(BetterPlayerControlsConfiguration) buildControls) in [
     (
       'Material',
-      (BetterPlayerControlsConfiguration configuration) =>
-          BetterPlayerMaterialControls(
-            onControlsVisibilityChanged: ({required bool visibility}) {},
-            controlsConfiguration: configuration,
-          ),
+      (BetterPlayerControlsConfiguration configuration) => BetterPlayerMaterialControls(
+        onControlsVisibilityChanged: ({required bool visibility}) {},
+        controlsConfiguration: configuration,
+      ),
     ),
     (
       'Cupertino',
-      (BetterPlayerControlsConfiguration configuration) =>
-          BetterPlayerCupertinoControls(
-            onControlsVisibilityChanged: ({required bool visibility}) {},
-            controlsConfiguration: configuration,
-          ),
+      (BetterPlayerControlsConfiguration configuration) => BetterPlayerCupertinoControls(
+        onControlsVisibilityChanged: ({required bool visibility}) {},
+        controlsConfiguration: configuration,
+      ),
     ),
   ]) {
     testWidgets('$name retry button does not leak an uncaught error when the source still fails', (
