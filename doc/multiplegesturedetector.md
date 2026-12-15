@@ -1,22 +1,18 @@
 ## Multiple gesture detector
 
-If you need to wrap `BetterPlayer` widget with `GestureDetector` widget then you need to use `BetterPlayerMultipleGestureDetector`.
+To wrap `BetterPlayer` in gesture handling use `BetterPlayerMultipleGestureDetector`. A plain
+`GestureDetector` would steal gestures from the player controls.
 
 ```dart
 BetterPlayerMultipleGestureDetector(
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: BetterPlayer(controller: _betterPlayerController),
-            ),
-            onTap: () {
-              print("Tap!");
-            },
-          ),
+  onTap: () => debugPrint('Tap'),
+  onDoubleTap: () => debugPrint('Double tap'),
+  onLongPress: () => debugPrint('Long press'),
+  child: AspectRatio(
+    aspectRatio: 16 / 9,
+    child: BetterPlayer(controller: controller),
+  ),
+)
 ```
 
-Supported gestures:
-* `onTap`
-* `onDoubleTap`
-* `onLongPress`
-
-If you need to have different gestures than mentioned above then you can use default `GestureDetector`.
+For other gestures use a normal `GestureDetector`.

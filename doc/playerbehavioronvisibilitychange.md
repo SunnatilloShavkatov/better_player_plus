@@ -1,21 +1,22 @@
 ## Player behavior on visibility change
-You can change player behavior if player is not visible by using `playerVisibilityChangedBehavior` option from `BetterPlayerConfiguration`.
-Here is an example for player used in list:
+
+`BetterPlayerConfiguration.playerVisibilityChangedBehavior` is called with the visible fraction of the
+player (0.0 = not visible, 1.0 = fully visible). Use it to pause or resume the video in lists and
+scroll views.
 
 ```dart
-void onVisibilityChanged(double visibleFraction) async {
-    bool isPlaying = await _betterPlayerController.isPlaying();
-    bool initialized = _betterPlayerController.isVideoInitialized();
-    if (visibleFraction >= widget.playFraction) {
-      if (widget.autoPlay && initialized && !isPlaying && !_isDisposing) {
-        _betterPlayerController.play();
-      }
-    } else {
-      if (widget.autoPause && initialized && isPlaying && !_isDisposing) {
-        _betterPlayerController.pause();
-      }
+BetterPlayerConfiguration(
+  playerVisibilityChangedBehavior: (double visibleFraction) {
+    final initialized = controller.isVideoInitialized() ?? false;
+    final playing = controller.isPlaying() ?? false;
+    if (visibleFraction >= 0.8) {
+      if (initialized && !playing) controller.play();
+    } else if (initialized && playing) {
+      controller.pause();
     }
-}
+  },
+);
 ```
 
-Player behavior works in the basis of `VisibilityDetector` (it uses `visibilityFraction`, which is value from 0.0 to 1.0 that describes how much given widget is on the viewport). So if value 0.0, player is not visible, so we need to pause the video. If the `visibilityFraction` is 1.0, we need to play it again.
+`controller.isPlaying()` and `controller.isVideoInitialized()` are synchronous and return `bool?`. `isVideoInitialized()` throws `StateError` if no data source was set up yet.
+`BetterPlayerListVideoPlayer` already does this for you.

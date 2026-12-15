@@ -1,11 +1,12 @@
 ## Overridden duration
-If `overriddenDuration` is set then video player will play video until this duration. This feature can be used to cut long videos into smaller one.
+
+With `overriddenDuration` the player treats the video as that long. Use it to play only the start of
+a long video.
 
 ```dart
-BetterPlayerDataSource dataSource = BetterPlayerDataSource(
-    BetterPlayerDataSourceType.network,
-    Constants.elephantDreamVideoUrl,
-    ///Play only 10 seconds of this video.
-    overriddenDuration: const Duration(seconds: 10),
+BetterPlayerDataSource(
+  BetterPlayerDataSourceType.network,
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+  overriddenDuration: const Duration(seconds: 10), // play only 10 seconds
 );
 ```

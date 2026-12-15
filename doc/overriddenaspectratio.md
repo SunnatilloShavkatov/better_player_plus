@@ -1,6 +1,9 @@
-## Overriden aspect ratio
+## Overridden aspect ratio
 
-You can override `BetterPlayerConfiguration`'s `aspectRatio` parameter in runtime with `setOverridenAspectRatio` method from `betterPlayerController`.
+Override `BetterPlayerConfiguration.aspectRatio` at runtime:
+
 ```dart
-betterPlayerController.setOverriddenAspectRatio(1.0);
+controller.setOverriddenAspectRatio(1.0);
 ```
+
+Read the effective value with `controller.getAspectRatio()`.

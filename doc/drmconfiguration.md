@@ -1,12 +1,27 @@
 ## DRM configuration
-To configure DRM for your data source, use drmConfiguration parameter. 
+
+Configure DRM per data source with `BetterPlayerDataSource.drmConfiguration`
+(`BetterPlayerDrmConfiguration`).
+
 Supported DRMs:
 
 * Token based (authorization header): Android/iOS
-* Widevine (licensue url + headers): Android
+* Widevine (license url + headers): Android
 * Fairplay EZDRM (certificate url, license url): iOS
 
-Additional DRM types may be added in the future.
+* ClearKey: Android
+
+Options:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `drmType` | `BetterPlayerDrmType?` | `null` | Type of DRM |
+| `token` | `String?` | `null` | Parameter used only for token encrypted DRMs |
+| `licenseUrl` | `String?` | `null` | Url of license server |
+| `certificateUrl` | `String?` | `null` | Url of fairplay certificate |
+| `clearKey` | `String?` | `null` | ClearKey json object, used only for ClearKey protection. Only support for Android. |
+| `headers` | `Map<String, String>?` | `null` | Additional headers send with auth request, used only for WIDEVINE DRM |
+
 
 Token based:
 ```dart
@@ -19,7 +34,7 @@ BetterPlayerDataSource dataSource = BetterPlayerDataSource(
         token: "Bearer=token",
     ),
 );
-````
+```
 
 Widevine (license url based):
 ```dart
@@ -38,11 +53,11 @@ Fairplay:
 ```dart
 BetterPlayerDataSource _fairplayDataSource = BetterPlayerDataSource(
     BetterPlayerDataSourceType.network,
-    Constants.fairplayHlsUrl,
+    "https://example.com/fairplay/master.m3u8",
     drmConfiguration: BetterPlayerDrmConfiguration(
         drmType: BetterPlayerDrmType.fairplay,
-        certificateUrl: Constants.fairplayCertificateUrl,
-        licenseUrl: Constants.fairplayLicenseUrl,
+        certificateUrl: "https://example.com/fairplay/certificate",
+        licenseUrl: "https://example.com/fairplay/license",
     ),
 );
 ```
@@ -77,7 +92,7 @@ A ClearKey MP4 file can be generated with MP4Box as follow:
 
     var _clearKeyDataSourceFile = BetterPlayerDataSource(
       BetterPlayerDataSourceType.file,
-      await Utils.getFileUrl(Constants.fileTestVideoEncryptUrl),
+      "${directory.path}/testvideo_encrypt.mp4",
       drmConfiguration: BetterPlayerDrmConfiguration(
           drmType: BetterPlayerDrmType.clearKey,
           clearKey: BetterPlayerClearKeyUtils.generate({

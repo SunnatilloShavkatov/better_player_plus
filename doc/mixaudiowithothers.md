@@ -1,6 +1,10 @@
-### Mix audio with others
-You can enable mix with audio with others app with method:
+## Mix audio with others
+
+By default the player takes audio focus. To play together with audio from other apps:
+
 ```dart
-betterPlayerController.setMixWithOthers(true)
+controller.setMixWithOthers(mixWithOthers: true);
 ```
-Default value is false.
+
+Default is `false`. For list players use
+`BetterPlayerListVideoPlayerController.setMixWithOthers(mixWithOthers: true)`.

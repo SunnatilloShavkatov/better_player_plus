@@ -1,14 +1,15 @@
 ## Custom element in overflow menu
-You can use `BetterPlayerControlsConfiguration` to add custom element to the overflow menu:
+
+Add your own items to the overflow (three dots) menu:
 
 ```dart
-controlsConfiguration: BetterPlayerControlsConfiguration(
-            overflowMenuCustomItems: [
-                BetterPlayerOverflowMenuItem(
-                    Icons.account_circle_rounded,
-                    "Custom element",
-                    () => print("Click!"),
-                )
-            ],
-        ),
+BetterPlayerControlsConfiguration(
+  overflowMenuCustomItems: [
+    BetterPlayerOverflowMenuItem(
+      Icons.account_circle_rounded, // icon
+      'Custom element',             // title
+      () => debugPrint('Click!'),   // onClicked
+    ),
+  ],
+)
 ```

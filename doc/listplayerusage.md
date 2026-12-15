@@ -1,26 +1,37 @@
 ## List player usage
 
-`BetterPlayerListViewPlayer` is one of the Better Player which has special function: to help displaying videos in list.
-
-`BetterPlayerListViewPlayer` will auto play/pause video once video is visible on screen with `playFraction`. `playFraction` describes percent of video that must be visibile to play video. If playFraction is 0.8 then 80% of video height must be visible on screen to automatically play the video.
+`BetterPlayerListVideoPlayer` is a player for videos inside a list. It starts and pauses the video
+automatically depending on how much of it is visible.
 
 ```dart
- @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: BetterPlayerListVideoPlayer(
-        BetterPlayerDataSource(
-            BetterPlayerDataSourceType.network, videoListData.videoUrl),
-        key: Key(videoListData.hashCode.toString()),
-        playFraction: 0.8,
-      ),
-    );
-  }
+AspectRatio(
+  aspectRatio: 16 / 9,
+  child: BetterPlayerListVideoPlayer(
+    BetterPlayerDataSource(BetterPlayerDataSourceType.network, videoUrl),
+    key: Key(videoUrl),
+    playFraction: 0.8, // 80% of the video must be visible to play
+  ),
+)
 ```
 
-You can control `BetterPlayerListViewPlayer` with `BetterPlayerListViewPlayerController`. You need to pass `BetterPlayerListViewPlayerController` to `BetterPlayerListVideoPlayer`. See more in example app.
+Options:
 
-`BetterPlayerListViewPlayer` is good solution if you know that your list will be not too long. If you know that your list of videos will be long then you need to recycle `BetterPlayerController` instances. This is required because each creation of `BetterPlayerController` requires a lot of resources of the device. You need to remember that there are some devices which allows to create 2-3 instances of `BetterPlayerController` due to low hardware specification. To handle problem like this, you should use **recycle/reusable** techniques, where you will create 2-3 instances of `BetterPlayerController` and simply reuse them in list cell. See reusable video list example here: https://github.com/jhomlala/betterplayer/tree/master/example/lib/pages/reusable_video_list
+| Option | Default | Description |
+|---|---|---|
+| `dataSource` (positional) | required | The video |
+| `configuration` | `BetterPlayerConfiguration()` | Player configuration |
+| `playFraction` | `0.6` | Visible fraction (0.0-1.0) needed to play |
+| `autoPlay` | `true` | Play when visible |
+| `autoPause` | `true` | Pause when not visible |
+| `betterPlayerListVideoPlayerController` | `null` | Controller for `play`, `pause`, `seekTo`, `setVolume`, `setMixWithOthers(mixWithOthers:)` |
 
-To resolve random OOM issues, try to lower values in `bufferingConfiguration` in `BetterPlayerDataSource`.
+```dart
+final listController = BetterPlayerListVideoPlayerController();
+// pass it as betterPlayerListVideoPlayerController: listController
+listController.pause();
+```
+
+Each `BetterPlayerController` uses a lot of resources and low-end devices can only handle 2-3 at
+once. For long lists, create 2-3 controllers and reuse them for the visible cells. See
+[reusable video list](https://github.com/SunnatilloShavkatov/better_player_plus/tree/master/example/lib/pages/reusable_video_list).
+See also [Player behavior on visibility change](playerbehavioronvisibilitychange.md).

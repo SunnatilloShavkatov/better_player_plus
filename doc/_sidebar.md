@@ -2,6 +2,7 @@
 * Introduction
     * [Home](home.md)
     * [Install](install.md)
+    * [AI agent quick reference](ai-agents.md)
     * [General player usage](generalplayerusage.md)
     * [Playlist player usage](playlistplayerusage.md)
     * [List player usage](listplayerusage.md)

@@ -1,18 +1,18 @@
 ## Manual dispose
 
-Better Player disposes automatically `BetterPlayerController` when `BetterPlayer` widget will be removed from widget tree (when `dispose` method of `BetterPlayer` widget will be called by Flutter framework).
+`BetterPlayerController` is disposed automatically when the `BetterPlayer` widget is removed from the
+tree (`autoDispose: true`, the default).
 
-If you're seeing error: `A VideoPlaverController was used after being disposed`, this means that your `BetterPlayer` widget got diposed and also `BetterPlayerController` got disposed. If you're building complex UI, you may decide whether to dispose `BetterPlayerController` manually. To enable manual disposal you need to set `autoDispose` flag to false in `BetterPlayerConfiguration`:
+If you see `A VideoPlayerController was used after being disposed`, the widget was removed and the
+controller disposed with it. In complex UI you can keep the controller alive:
 
 ```dart
-BetterPlayerConfiguration betterPlayerConfiguration =
-    BetterPlayerConfiguration(
-        autoDispose: false,
-    );
+const BetterPlayerConfiguration(autoDispose: false);
 ```
 
-Now, when your `BetterPlayer` widget got disposed, your `BetterPlayerController` will stay alive and you need to dispose it manually once you'll know that you don't need that anymore:
+Now you must dispose it yourself. `dispose()` is a no-op while `autoDispose` is false, so pass
+`forceDispose: true`:
 
 ```dart
-betterPlayerController.dispose();
+controller.dispose(forceDispose: true);
 ```

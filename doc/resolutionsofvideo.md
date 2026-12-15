@@ -1,19 +1,20 @@
-
 ## Resolutions of the video
-You can setup video with different resolutions. Use resolutions parameter in data source. This should be used
-only for normal videos (non-hls, non-dash) to setup different qualities of the original video.
+
+Use `resolutions` for normal videos (not HLS, not DASH) that exist in several qualities. The user picks
+one in the overflow menu. For HLS/DASH, qualities come from the stream itself (`useAsmsTracks`).
 
 ```dart
-var dataSource = BetterPlayerDataSource(BetterPlayerDataSourceType.network,
-    "https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4",
-    resolutions: {
-        "LOW":
-            "https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_480_1_5MG.mp4",
-        "MEDIUM":
-            "https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_640_3MG.mp4",
-        "LARGE":
-            "https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_1280_10MG.mp4",
-        "EXTRA_LARGE":
-            "https://file-examples-com.github.io/uploads/2017/04/file_example_MP4_1920_18MG.mp4"
-    });
+BetterPlayerDataSource(
+  BetterPlayerDataSourceType.network,
+  'https://example.com/video_480.mp4',
+  resolutions: {
+    'LOW': 'https://example.com/video_480.mp4',
+    'MEDIUM': 'https://example.com/video_720.mp4',
+    'HIGH': 'https://example.com/video_1080.mp4',
+  },
+);
 ```
+
+With `BetterPlayerDataSource.network(...)` the parameter is named `qualities`. Switch from code with
+`await controller.setResolution(url)`. Hide the menu entry with
+`BetterPlayerControlsConfiguration(enableQualities: false)`.

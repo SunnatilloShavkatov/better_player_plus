@@ -1,70 +1,60 @@
 ## Notification configuration
+
 <table>
   <tr>
-    <td>
-	    <img width="250px" src="https://raw.githubusercontent.com/jhomlala/betterplayer/feature/player_notifications/media/android_notification.png">
-    </td>
-    <td>
-       <img width="250px" src="https://raw.githubusercontent.com/jhomlala/betterplayer/feature/player_notifications/media/ios_notification.png">
-    </td>
-    <td>
+    <td><img width="250px" src="https://raw.githubusercontent.com/SunnatilloShavkatov/better_player_plus/master/media/android_notification.png"></td>
+    <td><img width="250px" src="https://raw.githubusercontent.com/SunnatilloShavkatov/better_player_plus/master/media/ios_notification.png"></td>
   </tr>
- </table>
+</table>
 
-To setup player notification use `notificationConfiguration` parameter in `BetterPlayerDataSource`.
+A media notification with play/pause and seek buttons is configured per data source with
+`BetterPlayerNotificationConfiguration`.
 
 ```dart
-BetterPlayerDataSource dataSource = BetterPlayerDataSource(
-      BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
-      notificationConfiguration: BetterPlayerNotificationConfiguration(
-        showNotification: true,
-        title: "Elephant dream",
-        author: "Some author",
-        imageUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/African_Bush_Elephant.jpg/1200px-African_Bush_Elephant.jpg",
-        activityName: "MainActivity",
-      ),
-    );
+final dataSource = BetterPlayerDataSource(
+  BetterPlayerDataSourceType.network,
+  'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+  notificationConfiguration: const BetterPlayerNotificationConfiguration(
+    showNotification: true,
+    title: 'Elephant dream',
+    author: 'Some author',
+    imageUrl: 'https://example.com/cover.jpg', // network url or local file
+    activityName: 'MainActivity',
+  ),
+);
 ```
 
-There are 3 majors parameters here:
-`title` - name of the resource, shown in first line;
-`author` - author of the resource, shown in second line;
-`imageUrl` - image of the resource (optional). Can be both link to external image or internal file;
-`activityName` - name of activity used to open application back on notification click; used only for Activity;
+Options:
 
-If `showNotification` is set as true and no title and author is provided, then empty notification will be
-displayed.
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `showNotification` | `bool?` | `null` | Is player controls notification enabled |
+| `title` | `String?` | `null` | Title of the given data source, used in controls notification |
+| `author` | `String?` | `null` | Author of the given data source, used in controls notification |
+| `imageUrl` | `String?` | `null` | Image of the video, used in controls notification |
+| `notificationChannelName` | `String?` | `null` | Name of the notification channel. Used only in Android. |
+| `activityName` | `String?` | `null` | Name of activity used to open application from notification. Used only in Android. |
 
-User can control the player with notification buttons (i.e. play/pause, seek). When notification feature
-is used when there are more players at the same time, then last player will be used. Notification will
-be shown after play for the first time.
+With `showNotification: true` and no `title`/`author` the notification is empty. If several players
+exist, the last one is controlled by the notification. The notification appears after the first play.
 
-To play resource after leaving the app, set `handleLifecycle` as false in your `BetterPlayerConfiguration`.
+To keep playing after the app goes to the background, set `handleLifecycle: false` in
+`BetterPlayerConfiguration`.
 
-### Background Playback (Android 16+)
+### Android: background playback
 
-When `showNotification` is set to `true`, the plugin automatically starts a foreground service with
-`FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK`. This keeps the network connection alive during background
-playback and prevents Android 16's stricter Doze mode from killing the stream.
+With `showNotification: true` the plugin starts a foreground service
+(`FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK`) so the stream survives Doze mode (Android 16+). The plugin
+manifest declares `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` and its
+service; the manifest merger adds them to your app. The service stops when the player is disposed, all
+players are cleared or the plugin is detached from the engine.
 
-The plugin's `AndroidManifest.xml` already declares the required permissions and service. However, 
-your app's `AndroidManifest.xml` must also include the following permissions:
+To remove leftover notifications when the app task is killed, add a small service to your app, as the
+example does: declare it in `AndroidManifest.xml` with
+`android:foregroundServiceType="mediaPlayback"` and implement `onTaskRemoved` to cancel the
+notification. See [`BetterPlayerService.kt`](https://github.com/SunnatilloShavkatov/better_player_plus/blob/master/example/android/app/src/main/kotlin/uz/plugin/better_player_example/BetterPlayerService.kt)
+and the [example page](https://github.com/SunnatilloShavkatov/better_player_plus/blob/master/example/lib/pages/notification_player_page.dart).
 
-```xml
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-```
+### iOS
 
-The foreground service is automatically stopped when:
-- The player is disposed
-- All players are cleared
-- The plugin is detached from the engine
-
-Important note for android:
-You need to add special service in android native code. Service will simply destroy all remaining notifications. 
-This service need to be used to handle situation when app is killed without proper player destroying. 
-Check `BetterPlayerService` in example project to see how to add this service to your app.
-https://github.com/jhomlala/betterplayer/blob/feature/player_notifications/example/android/app/src/main/kotlin/com/jhomlala/better_player_example/BetterPlayerService.kt
-
-Here is an example of player with notification: https://github.com/jhomlala/betterplayer/blob/feature/player_notifications/example/lib/pages/notification_player_page.dart
+Enable `UIBackgroundModes` -> `audio` in `Info.plist` for playback in the background.

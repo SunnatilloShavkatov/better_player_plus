@@ -1,45 +1,74 @@
 ## Install
 
-1. Add this to your **pubspec.yaml** file:
+Requirements (source of truth: `pubspec.yaml`, `android/build.gradle.kts`, `ios/better_player_plus/Package.swift`):
+
+| Item | Value |
+|---|---|
+| Dart SDK | `>=3.13.0 <4.0.0` |
+| Flutter | `>=3.47.0` |
+| Android | `minSdk 24`, `compileSdk 36`, Java 17, AndroidX Media3 |
+| iOS | 15.0 or newer, Swift Package Manager only (no CocoaPods) |
+
+### 1. Add the dependency
+
+```bash
+flutter pub add better_player_plus
+```
+
+or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  better_player: ^0.0.83
+  better_player_plus: ^2.2.1
 ```
 
-2. Install it
-
-```bash
-$ flutter pub get
-```
-
-3. Import it
+### 2. Import
 
 ```dart
 import 'package:better_player_plus/better_player_plus.dart';
 ```
 
-4. (Required) iOS configuration 
-   You need to change these settings in order to run Better Player on iOS:
-* Set deployment info of your project to **min. iOS 15.0 version**.
-* Enable Swift Package Manager (the plugin has no CocoaPods podspec):
-  `flutter config --enable-swift-package-manager`
+All public API comes from this single import.
 
-5. (Required) Android configuration. 
-   You need to change these settings in order to run Better Player on Android:
-* Set compileSdkVersion to *31*.
-* Set kotlin version to *1.5.31*.
-* Enable multidex.
+### 3. iOS (required)
 
-6. (Optional) Additional iOS configuration
+* Deployment target: **iOS 15.0** or newer.
+* Enable Swift Package Manager once (the plugin has no CocoaPods podspec):
 
-Add this into your `info.plist` file to support full screen rotation (Better Player will rotate screen to horizontal position when full screen is enabled):
+```bash
+flutter config --enable-swift-package-manager
+```
+
+### 4. Android (required)
+
+* `minSdk` must be **24** or newer (`android/app/build.gradle.kts`).
+* `compileSdk` must be **36** or newer.
+* Java/Kotlin target 17.
+* Plugin package is `uz.plugin.better_player_plus`. Update ProGuard/R8 rules if you referenced the old `uz.shs.better_player_plus` package.
+* Add network permission to your app `AndroidManifest.xml` if it is not there yet:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+```
+
+### 5. Optional iOS: fullscreen rotation
+
+Add to `Info.plist` so fullscreen can rotate to landscape:
 
 ```xml
 <key>UISupportedInterfaceOrientations</key>
 <array>
-   <string>UIInterfaceOrientationPortrait</string>
-   <string>UIInterfaceOrientationLandscapeLeft</string>
-   <string>UIInterfaceOrientationLandscapeRight</string>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
 </array>
 ```
+
+### 6. Optional features that need native setup
+
+| Feature | Setup |
+|---|---|
+| Notification / background playback (Android) | [Notification configuration](notificationconfiguration.md) |
+| Background audio (iOS) | `UIBackgroundModes` -> `audio` in `Info.plist` |
+| Picture in Picture | [Picture in Picture configuration](pictureinpictureconfiguration.md) |
+| DRM | [DRM configuration](drmconfiguration.md) |

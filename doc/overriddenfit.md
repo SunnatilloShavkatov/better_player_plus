@@ -1,8 +1,9 @@
-## Overriden aspect ratio
+## Overridden fit
 
-You can override `BetterPlayerConfiguration`'s `fit` parameter in runtime with `setOverridenFit`
-method from `betterPlayerController`.
+Override `BetterPlayerConfiguration.fit` at runtime:
 
 ```dart
-betterPlayerController.setOverriddenFit(BoxFit.contain);
+controller.setOverriddenFit(BoxFit.contain);
 ```
+
+Read the effective value with `controller.getFit()`.

@@ -1,3 +1,16 @@
+## 2.2.1
+
+**Documentation**
+
+* Rewrote all pages in `doc/` and `README.md` for developers and AI agents; all links now point to `SunnatilloShavkatov/better_player_plus` and the fork origin is stated
+* `README.md`: current requirements, install, quick start, API map and documentation index
+* Added `doc/ai-agents.md`: compact API reference, recipes and gotchas
+* `pubspec.yaml` `homepage` and `documentation` point to the repository
+* Option tables in the configuration docs are now generated from the source (general, data source, controls, subtitles, cache, buffering, playlist) and match the current API
+* Fixed outdated install steps (old package name and versions, Android SDK/Kotlin requirements) and dead links to the upstream repository
+* Fixed examples: named boolean arguments (`setControlsEnabled(enabled:)`, `setControlsAlwaysVisible(controlsAlwaysVisible:)`, `setMixWithOthers(mixWithOthers:)`), `dispose(forceDispose: true)` for manual dispose, `BetterPlayerSubtitlesSource.single`, `asmsTrackNames`, and the null-safe playlist example
+* Documented native setup for Picture in Picture and the `notificationChannelName` option
+
 ## 2.2.0
 
 **Fixes**

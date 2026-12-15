@@ -1,51 +1,43 @@
 ## Picture in Picture configuration
-Picture in Picture is not supported on all devices.
+
+Picture in Picture (PiP) is not supported on every device.
 
 Requirements:
-* iOS: iOS version greater than 14.0
-* Android: Android version greater than 8.0, enough RAM, v2 Flutter android embedding
 
-Each OS provides method to check if given device supports PiP. If device doesn't support PiP, then
-error will be printed in console.
+* Android 8.0 (API 26) or newer, enough RAM
+* iOS 15.0 or newer (the plugin minimum)
 
-Check if PiP is supported in given device:
-```dart
-_betterPlayerController.isPictureInPictureSupported();
-```
+Native setup:
 
-To show PiP mode call this method:
+* Android: add `android:supportsPictureInPicture="true"` to your `<activity>` in `AndroidManifest.xml`
+  (see the [example manifest](https://github.com/SunnatilloShavkatov/better_player_plus/blob/master/example/android/app/src/main/AndroidManifest.xml)).
+* iOS: enable `UIBackgroundModes` -> `audio` in `Info.plist`.
 
-```dart
-_betterPlayerController.enablePictureInPicture(_betterPlayerKey);
-```
-`_betterPlayerKey` is a key which is used in BetterPlayer widget:
+Usage. The data source must already be initialized, otherwise a `StateError` is thrown.
 
 ```dart
-GlobalKey _betterPlayerKey = GlobalKey();
-...
-    AspectRatio(
-        aspectRatio: 16 / 9,
-        child: BetterPlayer(
-            controller: _betterPlayerController,
-            key: _betterPlayerKey,
-        ),
-    ),
+final GlobalKey _playerKey = GlobalKey();
+
+// Widget: pass the key to BetterPlayer
+AspectRatio(
+  aspectRatio: 16 / 9,
+  child: BetterPlayer(key: _playerKey, controller: controller),
+)
+
+if (await controller.isPictureInPictureSupported()) {
+  await controller.enablePictureInPicture(_playerKey);
+}
+
+await controller.disablePictureInPicture();
 ```
 
-To hide PiP mode call this method:
-```dart
-betterPlayerController.disablePictureInPicture();
-```
-
-PiP menu item is enabled as default in both Material and Cuperino controls. You can disable it with
-`BetterPlayerControlsConfiguration`'s variable: `enablePip`. You can change PiP control menu icon with
-`pipMenuIcon` variable in `BetterPlayerControlsConfiguration`.
-
-Warning:
-Both Android and iOS PiP versions are in very early stage. There can be bugs and small issues. Please
-make sure that you've checked state of the PiP in Better Player before moving it to the production.
+The PiP menu item is shown in the overflow menu by default. Hide it with
+`BetterPlayerControlsConfiguration(enablePip: false)`; change its icon with `pipMenuIcon`. On iOS,
+automatic PiP when the app goes to the background is only armed when `enablePip` is true.
+The `pipStart` and `pipStop` events are sent when PiP opens and closes ([Events](events.md)).
 
 Known limitations:
-Android: When PiP is enabled, Better Player will open full screen mode to play video correctly. When
-user disables PiP, Better Player will back to the previous settings and for a half of second your device
-will have incorrect orientation.
+
+* Android opens fullscreen to play correctly in PiP. When PiP closes, the previous settings are
+  restored and the orientation can be wrong for about half a second.
+* Test PiP on real devices before shipping.

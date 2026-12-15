@@ -1,40 +1,41 @@
 ## Playlist player usage
-Playlist is a one of the Better Player widgets which allows to configure list of videos which will be played one after another.
-Once video finishes, there's interval time (customizable) after which next video will be played. This interval time is displayed in
-player UI and it's skippable.
 
-To use playlist, you need to create dataset with multiple videos:
+`BetterPlayerPlaylist` plays a list of videos one after another. When a video finishes, a
+(skippable) countdown of `nextVideoDelay` is shown, then the next video starts.
+
 ```dart
-  List<BetterPlayerDataSource> createDataSet() {
-    List dataSourceList = List<BetterPlayerDataSource>();
-    dataSourceList.add(
-      BetterPlayerDataSource(
-        BetterPlayerDataSourceType.network,
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-      ),
-    );
-    dataSourceList.add(
-      BetterPlayerDataSource(BetterPlayerDataSourceType.network,
-          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"),
-    );
-    dataSourceList.add(
-      BetterPlayerDataSource(BetterPlayerDataSourceType.network,
-          "http://sample.vodobox.com/skate_phantom_flex_4k/skate_phantom_flex_4k.m3u8"),
-    );
-    return dataSourceList;
-  }
+final List<BetterPlayerDataSource> dataSourceList = [
+  BetterPlayerDataSource(
+    BetterPlayerDataSourceType.network,
+    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+  ),
+  BetterPlayerDataSource(
+    BetterPlayerDataSourceType.network,
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+  ),
+];
+
+AspectRatio(
+  aspectRatio: 16 / 9,
+  child: BetterPlayerPlaylist(
+    betterPlayerConfiguration: const BetterPlayerConfiguration(),
+    betterPlayerPlaylistConfiguration: const BetterPlayerPlaylistConfiguration(),
+    betterPlayerDataSourceList: dataSourceList,
+  ),
+)
 ```
 
-Then create `BetterPlayerPlaylist` widget:
+All three constructor arguments are required. Options: [Playlist configuration](playlistconfiguration.md).
+
+Control the playlist through the state of the widget:
+
 ```dart
-@override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: BetterPlayerPlaylist(
-          betterPlayerConfiguration: BetterPlayerConfiguration(),
-          betterPlayerPlaylistConfiguration: const BetterPlayerPlaylistConfiguration(),
-          betterPlayerDataSourceList: dataSourceList),
-    );
-  }
+final GlobalKey<BetterPlayerPlaylistState> _playlistKey = GlobalKey();
+// BetterPlayerPlaylist(key: _playlistKey, ...)
+final playlistController = _playlistKey.currentState!.betterPlayerPlaylistController!;
+playlistController.setupDataSource(1);               // jump to item
+playlistController.currentDataSourceIndex;           // current index
+playlistController.betterPlayerController;           // underlying BetterPlayerController
 ```
+
+The `changedPlaylistItem` event is sent when the item changes (see [Events](events.md)).

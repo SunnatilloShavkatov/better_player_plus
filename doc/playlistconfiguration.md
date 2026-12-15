@@ -1,24 +1,19 @@
 ## Playlist configuration
 
-Customize `BetterPlayerPlaylist` widget behavior with `BetterPlayerPlaylistConfiguration`. Instance of `BetterPlayerPlaylistConfiguration` should be passed to `BetterPlayerPlaylist`.
-
+`BetterPlayerPlaylistConfiguration` customizes `BetterPlayerPlaylist`
+(see [Playlist player usage](playlistplayerusage.md)).
 
 ```dart
-var betterPlayerPlaylistConfiguration = BetterPlayerPlaylistConfiguration(
-    loopVideos: false,
-    nextVideoDelay: Duration(milliseconds: 5000),
+const BetterPlayerPlaylistConfiguration(
+  loopVideos: false,
+  nextVideoDelay: Duration(seconds: 5),
 );
 ```
 
-Possible configuration options:
-```dart
-///How long user should wait for next video
-final Duration nextVideoDelay;
+Options:
 
-///Should videos be looped
-final bool loopVideos;
-
-///Index of video that will start on playlist start. Id must be less than
-///elements in data source list. Default is 0.
-final int initialStartIndex;
-```
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `nextVideoDelay` | `Duration` | `const Duration(milliseconds: 3000)` | How long user should wait for next video |
+| `loopVideos` | `bool` | `true` | Should videos be looped |
+| `initialStartIndex` | `int` | `0` | Index of video that will start on playlist start. Id must be less than elements in data source list. Default is 0. |

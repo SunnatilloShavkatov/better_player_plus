@@ -1,71 +1,67 @@
 ## General player usage
 
-### Basic usage
-There are 2 basic methods which you can use to setup Better Player:
+There are two ways to show a video.
+
+### 1. Quick: `BetterPlayer.network` / `BetterPlayer.file`
+
 ```dart
-BetterPlayer.network(url, configuration)
-BetterPlayer.file(url, configuration)
-```
-There methods setup basic configuration for you and allows you to start using player in few seconds.
-Here is an example:
-```dart
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("Example player"),
-      ),
-      body: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: BetterPlayer.network(
-          "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-          betterPlayerConfiguration: BetterPlayerConfiguration(
-            aspectRatio: 16 / 9,
-          ),
-        ),
-      ),
-    );
-  }
-```
-In this example, we're just showing video from url with aspect ratio = 16/9.
-Better Player has many more configuration options which are described in next pages.
-
-
-### Normal usage
-When you want have more configuration options then you need to create `BetterPlayerDataSource` and `BetterPlayerController`. `BetterPlayerDataSource` describes
-source of your video. With `BetterPlayerDataSource` you will provide all important informations like url of video, type of video, subtitles source and more.
-`BetterPlayerController` is a Flutter convention to have a manager class to control instance of video widget. With `BetterPlayerController` you will be able to
-change behavior of the video widget, for example start or stop video, change volume and more.
-
-
-Create `BetterPlayerDataSource` and `BetterPlayerController`. You should do it in initState of your widget:
-```dart
-BetterPlayerController _betterPlayerController;
-
-  @override
-  void initState() {
-    super.initState();
-    BetterPlayerDataSource betterPlayerDataSource = BetterPlayerDataSource(
-        BetterPlayerDataSourceType.network,
-        "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4");
-    _betterPlayerController = BetterPlayerController(
-        BetterPlayerConfiguration(),
-        betterPlayerDataSource: betterPlayerDataSource);
-  }
-````
-
-Create `BetterPlayer` widget wrapped in `AspectRatio` widget:
-```dart
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: BetterPlayer(
-        controller: _betterPlayerController,
-      ),
-    );
-  }
+AspectRatio(
+  aspectRatio: 16 / 9,
+  child: BetterPlayer.network(
+    "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    betterPlayerConfiguration: const BetterPlayerConfiguration(aspectRatio: 16 / 9),
+  ),
+)
 ```
 
-## Example project
-Check [Example project](https://github.com/jhomlala/betterplayer/tree/master/example) which shows how to use Better Player in different scenarios.
+`BetterPlayer.file(path, betterPlayerConfiguration: ...)` plays a local file. You cannot control
+the player from code in this mode; use a controller for that.
+
+### 2. Controller: full control
+
+`BetterPlayerDataSource` describes the video (url, type, subtitles, headers, cache, DRM, ...).
+`BetterPlayerController` controls playback and owns the configuration.
+
+Create the controller **once**, in `initState`:
+
+```dart
+late final BetterPlayerController _controller;
+
+@override
+void initState() {
+  super.initState();
+  _controller = BetterPlayerController(
+    const BetterPlayerConfiguration(aspectRatio: 16 / 9),
+    betterPlayerDataSource: BetterPlayerDataSource(
+      BetterPlayerDataSourceType.network,
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    ),
+  );
+}
+
+@override
+Widget build(BuildContext context) {
+  return AspectRatio(
+    aspectRatio: 16 / 9,
+    child: BetterPlayer(controller: _controller),
+  );
+}
+```
+
+You can also pass the data source later: `await _controller.setupDataSource(dataSource);`
+
+The controller is disposed together with the `BetterPlayer` widget (`autoDispose: true`). See
+[Manual dispose](manualdispose.md) to change that.
+
+### Controlling playback
+
+```dart
+await _controller.play();
+await _controller.pause();
+await _controller.seekTo(const Duration(seconds: 30));
+await _controller.setVolume(0.5);
+await _controller.setSpeed(1.5);
+await _controller.setLooping(looping: true);
+```
+
+Full method list: [AI agent quick reference](ai-agents.md). Examples: [`example/lib/pages/`](https://github.com/SunnatilloShavkatov/better_player_plus/tree/master/example/lib/pages).

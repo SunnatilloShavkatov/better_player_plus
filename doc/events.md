@@ -1,37 +1,44 @@
 ## Events
-You can listen to video player events like:
-```dart
-  initialized,
-  play,
-  pause,
-  seekTo,
-  openFullscreen,
-  hideFullscreen,
-  setVolume,
-  progress,
-  finished,
-  exception,
-  controlsVisible,
-  controlsHiddenStart,
-  controlsHiddenEnd,
-  setSpeed,
-  changedSubtitles,
-  changedTrack,
-  changedPlayerVisibility,
-  changedResolution,
-  pipStart,
-  pipStop,
-  setupDataSource,
-  bufferingStart,
-  bufferingUpdate,
-  bufferingEnd,
-  changedPlaylistItem
-```
 
-After creating `BetterPlayerController` you can add event listener this way:
+Add a listener after creating the controller:
+
 ```dart
-_betterPlayerController.addEventsListener((event){
-    print("Better player event: ${event.betterPlayerEventType}");
+controller.addEventsListener((BetterPlayerEvent event) {
+  switch (event.betterPlayerEventType) {
+    case BetterPlayerEventType.progress:
+      final progress = event.parameters?['progress'] as Duration?;
+    case BetterPlayerEventType.exception:
+      final error = event.parameters?['exception'];
+    case BetterPlayerEventType.finished:
+      break;
+    default:
+      break;
+  }
 });
 ```
-Your event listener will be removed on dispose time automatically.
+
+You can also set `BetterPlayerConfiguration.eventListener`. Listeners are removed when the controller is
+disposed; remove one earlier with `controller.removeEventsListener(listener)`.
+
+| Event | Sent when | `parameters` |
+|---|---|---|
+| `initialized` | video is ready | |
+| `play`, `pause` | playback state changes | |
+| `seekTo` | seek requested | `duration` |
+| `setVolume` | volume changed | `volume` |
+| `setSpeed` | speed changed | `speed` |
+| `progress` | position updates | `progress`, `duration` |
+| `bufferingStart`, `bufferingUpdate`, `bufferingEnd` | buffering state | `buffered` (on update) |
+| `finished` | video ended | `progress`, `duration` |
+| `exception` | playback error | `exception` |
+| `openFullscreen`, `hideFullscreen` | fullscreen toggled | |
+| `controlsVisible`, `controlsHiddenStart`, `controlsHiddenEnd` | controls visibility | |
+| `changedSubtitles` | subtitles changed | |
+| `changedTrack` | HLS/DASH track changed | track info |
+| `changedResolution` | resolution changed | `url` |
+| `changedPlayerVisibility` | widget visibility changed | |
+| `pipStart`, `pipStop` | Picture in Picture | |
+| `setupDataSource` | new data source set | `dataSource` |
+| `changedPlaylistItem` | playlist item changed | |
+
+Parameter keys are read from `event.parameters` (a `Map<String, dynamic>?`); check for `null` and cast.

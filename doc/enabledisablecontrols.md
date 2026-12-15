@@ -1,12 +1,22 @@
-## Enable/disable controls 
+## Enable/disable controls
 
-You can change controls behavior to be always enabled/disabled:
+Disable or enable the controls at runtime:
 
 ```dart
-betterPlayerController.setControlsEnabled(false);
+controller.setControlsEnabled(enabled: false);
 ```
 
-Set controls always visible (controls won't fade out, will be always over video):
+Keep the controls always visible (they do not fade out):
+
 ```dart
-betterPlayerController.setControlsAlwaysVisible(true);
+controller.setControlsAlwaysVisible(controlsAlwaysVisible: true);
 ```
+
+Show or hide them once:
+
+```dart
+controller.setControlsVisibility(isVisible: false);
+```
+
+Remove the controls from the start with `BetterPlayerControlsConfiguration(showControls: false)`.
+Listen to visibility changes with `controller.controlsVisibilityStream`.

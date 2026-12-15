@@ -1,14 +1,15 @@
 ## Source load
-You can check whether your data source has been loaded successfully by checking result of the future method of `setupDataSource` in `BetterPlayerController`:
+
+`setupDataSource` returns a `Future`. Await it to know whether the source loaded:
 
 ```dart
-betterPlayerController!.setupDataSource(source)
-.then((response) {
-  // Source loaded successfully
-  videoLoading = false;
-})
-.catchError((error) async {
-  // Source did not load, url might be invalid
-  inspect(error);
-});
+try {
+  await controller.setupDataSource(source);
+  // loaded
+} catch (error) {
+  // url invalid or source failed to load
+}
 ```
+
+Reload the current source after an error with `await controller.retryDataSource();`. The
+`exception` event is also sent on errors (see [Events](events.md)).

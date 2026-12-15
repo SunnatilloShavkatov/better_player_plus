@@ -1,63 +1,46 @@
 ## Cache configuration
-Define cache configuration with `BetterPlayerCacheConfiguration` for given data source. Cache works only for network data sources.
 
-`BetterPlayerCacheConfiguration` should be used in `BetterPlayerDataSource`:
-
-```dart
-BetterPlayerDataSource _betterPlayerDataSource = BetterPlayerDataSource(
-      BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
-      cacheConfiguration: BetterPlayerCacheConfiguration(
-        useCache: true,
-        preCacheSize: 10 * 1024 * 1024,
-        maxCacheSize: 10 * 1024 * 1024,
-        maxCacheFileSize: 10 * 1024 * 1024,
-
-        ///Android only option to use cached video between app sessions
-        key: "testCacheKey",
-      ),
-    );
-```
+`BetterPlayerCacheConfiguration` enables caching for **network** data sources. Set it in
+`BetterPlayerDataSource.cacheConfiguration`.
 
 ```dart
-///Enable cache for network data source
-final bool useCache;
-
-/// The maximum cache size to keep on disk in bytes.
-/// Android only option.
-final int maxCacheSize;
-
-/// The maximum size of each individual file in bytes.
-/// Android only option.
-final int maxCacheFileSize;
-
-///Cache key to re-use same cached data between app sessions.
-final String? key;
+final dataSource = BetterPlayerDataSource(
+  BetterPlayerDataSourceType.network,
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+  cacheConfiguration: const BetterPlayerCacheConfiguration(
+    useCache: true,
+    preCacheSize: 10 * 1024 * 1024,
+    maxCacheSize: 100 * 1024 * 1024,
+    maxCacheFileSize: 10 * 1024 * 1024,
+    key: 'big-buck-bunny', // reuse cached data between app sessions
+  ),
+);
 ```
 
-Clear all cached data:
+Options:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `useCache` | `bool` | `false` | Enable cache for network data source |
+| `maxCacheSize` | `int` | `10 * 1024 * 1024` | The maximum cache size to keep on disk in bytes. This value is used only when first video access. cache. This value is used for all players within your app. It can't be changed during app work. Android only option. |
+| `maxCacheFileSize` | `int` | `10 * 1024 * 1024` | The maximum size of each individual file in bytes. Android only option. |
+| `preCacheSize` | `int` | `3 * 1024 * 1024` | The size to download. |
+| `key` | `String?` | `null` | Cache key to re-use same cached data between app sessions. |
+
+Controller methods:
+
 ```dart
-betterPlayerController.clearCache();
+await controller.clearCache();                  // delete all cached data
+await controller.preCache(dataSource);          // start caching before playback
+await controller.stopPreCache(dataSource);      // stop a running pre-cache
 ```
 
-Start pre cache before playing video:
-```dart
-betterPlayerController.preCache(_betterPlayerDataSource);
-```
+Android caches HLS and non-HLS sources the same way (ExoPlayer cache). On iOS, HLS streams are
+played directly by `AVURLAsset` (keeps modern HLS variants such as fMP4/CMAF working) and other
+sources use a caching player item.
 
-Stop running pre cache:
-```dart
-betterPlayerController.stopPreCache(_betterPlayerDataSource);
-```
-
-On Android both HLS and non-HLS data sources will work in the same way (by using ExoPlayer internal cache mechanism). On iOS,
-HLS streams are played directly by `AVURLAsset` (to preserve compatibility with modern HLS variants such as fMP4/CMAF), and
-for other sources [CachingPlayerItem](https://github.com/neekeetab/CachingPlayerItem) is being used.
-
-See table below to check which cache options are available on given platform:
-
-|      Feature      | Android HLS | Android non-HLS | iOS HLS | iOS non-HLS |
-|:-----------------:|:-----------:|:---------------:|:-------:|:-----------:|
-| Normal item cache |      ✓      |        ✓        |    ✓    |      ✓      |
-|     Pre cache     |      ✓      |        ✓        |    x    |      ✓      |
-|     Stop cache    |      ✓      |        ✓        |    x    |      ✓      |
+| Feature | Android HLS | Android non-HLS | iOS HLS | iOS non-HLS |
+|:--|:-:|:-:|:-:|:-:|
+| Normal item cache | yes | yes | yes | yes |
+| Pre-cache | yes | yes | no | yes |
+| Stop pre-cache | yes | yes | no | yes |
