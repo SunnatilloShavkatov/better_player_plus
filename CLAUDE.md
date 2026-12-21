@@ -32,7 +32,7 @@ Whenever the plugin version changes, you **MUST** update both files to the exact
 *Verification command*: `bash .claude/hooks/check-versions.sh`
 
 ### 2. Flutter SDK Compatibility
-- The `pubspec.yaml` constraint must retain `flutter: ">=3.41.0"` (to ensure compatibility with Flutter 3.41.0 through 3.41.9+). Do NOT arbitrarily bump this constraint to 3.44.0+.
+- The `pubspec.yaml` constraints are `sdk: ">=3.13.0 <4.0.0"` and `flutter: ">=3.47.0"`. Do NOT raise them without the maintainer's approval, and do not use APIs newer than Flutter 3.47.0.
 
 ### 3. Android Kotlin Gradle Plugin (KGP) & Built-in Kotlin
 In `android/build.gradle.kts`:

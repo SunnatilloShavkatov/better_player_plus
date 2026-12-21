@@ -11,7 +11,7 @@ paths:
    - Do NOT add unused heavy modules (e.g. Cronet) unless explicitly requested.
 
 2. **Kotlin Gradle Plugin (KGP) & Built-in Kotlin**:
-   - For backwards compatibility with older Flutter engines (Flutter 3.41.0+) while supporting AGP 9.0+:
+   - For backwards compatibility with Flutter versions supported by the plugin (Flutter 3.47.0+) while supporting AGP 9.0+:
      ```kotlin
      val agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.substringBefore('.').toInt()
      if (agpMajor < 9) {
