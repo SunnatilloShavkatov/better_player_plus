@@ -1,3 +1,13 @@
+## 2.2.2
+
+**Documentation**
+
+* Added `llms.txt`: how AI coding agents install and use `better_player_plus` (API map, recipes, mistakes to avoid); it ships with the package
+
+**Maintenance**
+
+* Bumped `path_provider` to `^2.1.7` and `analysis_lints` to `^1.2.2` (package and example app)
+
 ## 2.2.1
 
 **Documentation**

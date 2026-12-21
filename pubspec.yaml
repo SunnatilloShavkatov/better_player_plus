@@ -1,5 +1,5 @@
 name: better_player_plus
-version: 2.2.1
+version: 2.2.2
 homepage: https://github.com/SunnatilloShavkatov/better_player_plus
 documentation: https://github.com/SunnatilloShavkatov/better_player_plus
 description: "Advanced video player based on video_player and Chewie. It's solves many typical use cases and it's easy to run."
@@ -16,14 +16,14 @@ dependencies:
   material_ui: ^1.14.0
   cupertino_ui: ^1.1.8
   collection: ^1.19.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   wakelock_plus: ^1.8.2
   flutter_widget_from_html_core: ^0.18.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  analysis_lints: ^1.2.1
+  analysis_lints: ^1.2.2
 
 flutter:
   plugin:

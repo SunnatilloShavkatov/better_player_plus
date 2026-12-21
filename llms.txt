@@ -1,0 +1,193 @@
+# better_player_plus
+
+> `better_player_plus` is an advanced video player for Flutter: Material and Cupertino controls, HLS/DASH/MP4 with
+> quality, audio and subtitle tracks, playlists, video lists, caching, notification controls, Picture in Picture and
+> DRM (token, Widevine, FairPlay, ClearKey). Android uses AndroidX Media3 (ExoPlayer), iOS uses AVPlayer.
+> Version 2.2.2, Flutter >=3.47.0, Dart >=3.13.0, Apache-2.0.
+
+This file is for AI coding agents that add `better_player_plus` to an app. To change the package itself, read
+`AGENTS.md` in the repository instead.
+
+- pub.dev: https://pub.dev/packages/better_player_plus
+- Source: https://github.com/SunnatilloShavkatov/better_player_plus
+- Full docs: https://github.com/SunnatilloShavkatov/better_player_plus/tree/master/doc (start with `doc/ai-agents.md`)
+- Runnable examples: `example/lib/pages/` (basic, playlist, video_list, reusable_video_list, subtitles, hls_*, dash,
+  drm, clearkey, cache, notification, picture_in_picture, custom_controls, event_listener, resolutions, ...)
+
+## Identity — get this right first
+
+- Package: `better_player_plus`. One import: `import 'package:better_player_plus/better_player_plus.dart';`
+  Never import `package:better_player_plus/src/...`.
+- It is NOT `better_player` (jhomlala/betterplayer, unmaintained). This is an independently maintained fork: upstream
+  docs, issues and APIs do not apply. Never add both packages.
+- Platforms: Android and iOS only. No web, no desktop.
+- The package and its example app use `material_ui` (`import 'package:material_ui/material_ui.dart';`).
+- Boolean arguments of controller methods are named and required: `setLooping(looping: true)`,
+  `setControlsEnabled(enabled: false)`, `setMixWithOthers(mixWithOthers: true)`. Positional booleans do not compile.
+
+## Install
+
+```sh
+flutter pub add better_player_plus
+flutter config --enable-swift-package-manager
+```
+
+- iOS: deployment target 15.0+, Swift Package Manager only (no CocoaPods podspec).
+- Android: `minSdk 24`, `compileSdk 36`, Java/Kotlin 17, `INTERNET` permission in `AndroidManifest.xml`.
+- Optional native setup (PiP, notification, background audio, fullscreen rotation, DRM): `doc/install.md`.
+
+## Minimal player
+
+```dart
+import 'package:better_player_plus/better_player_plus.dart';
+import 'package:material_ui/material_ui.dart';
+
+class PlayerScreen extends StatefulWidget {
+  const PlayerScreen({required this.url, super.key});
+
+  final String url;
+
+  @override
+  State<PlayerScreen> createState() => _PlayerScreenState();
+}
+
+class _PlayerScreenState extends State<PlayerScreen> {
+  late final BetterPlayerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = BetterPlayerController(
+      const BetterPlayerConfiguration(aspectRatio: 16 / 9, autoPlay: true),
+      betterPlayerDataSource: BetterPlayerDataSource.network(widget.url),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 16 / 9,
+    child: BetterPlayer(controller: _controller),
+  );
+}
+```
+
+- `BetterPlayerConfiguration.autoDispose` is `true` by default: the controller is disposed with the `BetterPlayer`
+  widget. Do not call `dispose()` yourself in that case.
+- Without a controller: `BetterPlayer.network(url, betterPlayerConfiguration: ...)`, `BetterPlayer.file(path, ...)`.
+
+## Class map
+
+| Need | Class |
+|---|---|
+| Widget | `BetterPlayer` |
+| Controller | `BetterPlayerController(configuration, {betterPlayerDataSource, betterPlayerPlaylistConfiguration})` |
+| General options | `BetterPlayerConfiguration` |
+| Video source | `BetterPlayerDataSource(type, url, ...)`, `.network(url)`, `.file(path)`, `.memory(bytes, videoExtension: ...)` |
+| Controls UI | `BetterPlayerControlsConfiguration` (`showControls`, `enablePip`, `customControlsBuilder`, ...) |
+| Subtitles | `BetterPlayerSubtitlesSource.single(...)`, `BetterPlayerSubtitlesConfiguration` |
+| Cache / buffering | `BetterPlayerCacheConfiguration`, `BetterPlayerBufferingConfiguration` (Android) |
+| Notification | `BetterPlayerNotificationConfiguration` |
+| DRM | `BetterPlayerDrmConfiguration`, `BetterPlayerDrmType` |
+| Playlist | `BetterPlayerPlaylist`, `BetterPlayerPlaylistConfiguration`, `BetterPlayerPlaylistController` |
+| Video in lists | `BetterPlayerListVideoPlayer`, `BetterPlayerListVideoPlayerController` |
+| Texts | `BetterPlayerTranslations` |
+| Events | `controller.addEventsListener`, `BetterPlayerEvent`, `BetterPlayerEventType` |
+
+Enums: `BetterPlayerDataSourceType {network, file, memory}`, `BetterPlayerVideoFormat {dash, hls, ss, other}`,
+`BetterPlayerSubtitlesSourceType {file, network, memory, none}`, `BetterPlayerDrmType {token, widevine, fairplay, clearKey}`.
+
+## Controller API
+
+```dart
+await controller.play();
+await controller.pause();
+await controller.seekTo(const Duration(seconds: 30));
+await controller.setVolume(0.5);
+await controller.setSpeed(1.5);
+await controller.setLooping(looping: true);
+
+await controller.setupDataSource(newDataSource); // switch video on the same controller
+await controller.retryDataSource();
+await controller.setResolution(url);
+await controller.setTrack(asmsTrack);            // HLS/DASH video track
+controller.setAudioTrack(asmsAudioTrack);        // HLS/DASH audio track
+await controller.setupSubtitleSource(subtitlesSource);
+
+controller.enterFullScreen();
+controller.exitFullScreen();
+controller.toggleFullScreen();
+controller.setControlsEnabled(enabled: false);
+controller.setControlsAlwaysVisible(controlsAlwaysVisible: true);
+controller.setControlsVisibility(isVisible: true);
+controller.setOverriddenAspectRatio(16 / 9);
+controller.setOverriddenFit(BoxFit.cover);
+controller.setMixWithOthers(mixWithOthers: true);
+
+await controller.clearCache();
+await controller.preCache(dataSource);
+await controller.stopPreCache(dataSource);
+
+controller.addEventsListener(onEvent);
+controller.removeEventsListener(onEvent);
+controller.dispose(forceDispose: true); // only when autoDispose is false
+```
+
+## Recipes
+
+HLS with subtitles and auth headers:
+
+```dart
+BetterPlayerDataSource(
+  BetterPlayerDataSourceType.network,
+  'https://example.com/master.m3u8',
+  videoFormat: BetterPlayerVideoFormat.hls,
+  headers: {'Authorization': 'Bearer $accessToken'}, // token from your auth layer, never hardcoded
+  subtitles: BetterPlayerSubtitlesSource.single(
+    type: BetterPlayerSubtitlesSourceType.network,
+    name: 'EN',
+    url: 'https://example.com/en.srt',
+  ),
+);
+```
+
+Cache and notification controls:
+
+```dart
+BetterPlayerDataSource(
+  BetterPlayerDataSourceType.network,
+  url,
+  cacheConfiguration: const BetterPlayerCacheConfiguration(useCache: true, key: 'video-1'),
+  notificationConfiguration: const BetterPlayerNotificationConfiguration(
+    showNotification: true,
+    title: 'Title',
+    author: 'Author',
+    activityName: 'MainActivity',
+  ),
+);
+```
+
+Picture in Picture (Android: `android:supportsPictureInPicture="true"` on the activity; iOS: `UIBackgroundModes`
+`audio`). The data source must be initialized first, otherwise a `StateError` is thrown:
+
+```dart
+final GlobalKey _playerKey = GlobalKey();
+// BetterPlayer(key: _playerKey, controller: controller)
+if (await controller.isPictureInPictureSupported()) {
+  await controller.enablePictureInPicture(_playerKey);
+}
+```
+
+Custom controls: `BetterPlayerControlsConfiguration(customControlsBuilder: (controller, onPlayerVisibilityChanged,
+controlsConfiguration) => MyControls(...))`, see `example/lib/pages/custom_controls`.
+
+## Mistakes to avoid
+
+- Creating the controller in `build`. Create it once (`initState`) and keep it.
+- `A VideoPlayerController was used after being disposed`: the widget was removed and the controller auto-disposed.
+  Keep the widget mounted, or set `autoDispose: false` and call `dispose(forceDispose: true)` yourself.
+- `dispose()` without `forceDispose: true` does nothing when `autoDispose` is false.
+- One controller per list item in long lists. Reuse 2–3 controllers (`example/lib/pages/reusable_video_list`).
+- HLS pre-cache and stop-cache are not supported on iOS.
+- Android notification for a killed app needs the `BetterPlayerService` pattern from the example app.
+- Hardcoding DRM tokens, license keys or auth headers in source, or logging them. Fetch them at runtime from your
+  backend and keep them out of logs and analytics.

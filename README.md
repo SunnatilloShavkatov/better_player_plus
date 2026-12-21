@@ -115,6 +115,7 @@ Boolean controller arguments are named and required, for example
 
 For people and AI agents. Every option table is generated from the source code.
 
+- [`llms.txt`](llms.txt): how AI coding agents add and use `better_player_plus` in an app (ships with the package)
 - [AI agent quick reference](doc/ai-agents.md): API map, recipes, gotchas
 - [Install and native setup](doc/install.md)
 - Usage: [general](doc/generalplayerusage.md), [playlist](doc/playlistplayerusage.md), [list](doc/listplayerusage.md)

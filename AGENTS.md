@@ -2,6 +2,8 @@
 
 This file provides instructions and guidelines for AI agents (Antigravity, Cursor, Codex, etc.) working on `better_player_plus`.
 Detailed Claude Code conventions and scoped rules are also documented in `CLAUDE.md` and `.claude/rules/`.
+To *use* the package in an app, read `llms.txt` instead. Keep `llms.txt` in sync when the public API, version or
+requirements change.
 
 ## 🏗 Project Architecture
 
