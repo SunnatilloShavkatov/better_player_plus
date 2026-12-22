@@ -31,6 +31,7 @@ import 'package:better_player_example/pages/reusable_video_list/reusable_video_l
 import 'package:better_player_example/pages/rotation_and_fit_page.dart';
 import 'package:better_player_example/pages/subtitles_page.dart';
 import 'package:better_player_example/pages/video_list/video_list_page.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,132 +59,23 @@ class _WelcomePageState extends State<WelcomePage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Better Player Example')),
-    body: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+    body: SafeArea(
       child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
         children: [
-          const SizedBox(height: 8),
-          Image.asset('assets/logo.png', height: 200, width: 200),
-          const Text(
-            'Welcome to Better Player example app. Click on any element below to see example.',
-            style: TextStyle(fontSize: 16),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: ExamplePage.maxContentWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [const _Header(), for (final section in _sections) _SectionCard(section)],
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
-          ...buildExampleElementWidgets(),
         ],
       ),
     ),
   );
-
-  List<Widget> buildExampleElementWidgets() => [
-    _buildExampleElementWidget('Basic player', () {
-      unawaited(_navigateToPage(const BasicPlayerPage()));
-    }),
-    _buildExampleElementWidget('Normal player', () {
-      unawaited(_navigateToPage(const NormalPlayerPage()));
-    }),
-    _buildExampleElementWidget('Controls configuration', () {
-      unawaited(_navigateToPage(const ControlsConfigurationPage()));
-    }),
-    _buildExampleElementWidget('Event listener', () {
-      unawaited(_navigateToPage(const EventListenerPage()));
-    }),
-    _buildExampleElementWidget('Subtitles', () {
-      unawaited(_navigateToPage(const SubtitlesPage()));
-    }),
-    _buildExampleElementWidget('Resolutions', () {
-      unawaited(_navigateToPage(const ResolutionsPage()));
-    }),
-    _buildExampleElementWidget('HLS subtitles', () {
-      unawaited(_navigateToPage(const HlsSubtitlesPage()));
-    }),
-    _buildExampleElementWidget('HLS tracks', () {
-      unawaited(_navigateToPage(const HlsTracksPage()));
-    }),
-    _buildExampleElementWidget('HLS Audio', () {
-      unawaited(_navigateToPage(const HlsAudioPage()));
-    }),
-    _buildExampleElementWidget('Cache', () {
-      unawaited(_navigateToPage(const CachePage()));
-    }),
-    _buildExampleElementWidget('Playlist', () {
-      unawaited(_navigateToPage(const PlaylistPage()));
-    }),
-    _buildExampleElementWidget('Video in list', () {
-      unawaited(_navigateToPage(const VideoListPage()));
-    }),
-    _buildExampleElementWidget('Rotation and fit', () {
-      unawaited(_navigateToPage(const RotationAndFitPage()));
-    }),
-    _buildExampleElementWidget('Memory player', () {
-      unawaited(_navigateToPage(const MemoryPlayerPage()));
-    }),
-    _buildExampleElementWidget('Controller controls', () {
-      unawaited(_navigateToPage(const ControllerControlsPage()));
-    }),
-    _buildExampleElementWidget('Auto fullscreen orientation', () {
-      unawaited(_navigateToPage(const AutoFullscreenOrientationPage()));
-    }),
-    _buildExampleElementWidget('Overridden aspect ratio', () {
-      unawaited(_navigateToPage(const OverriddenAspectRatioPage()));
-    }),
-    _buildExampleElementWidget('Notifications player', () {
-      unawaited(_navigateToPage(const NotificationPlayerPage()));
-    }),
-    _buildExampleElementWidget('Reusable video list', () {
-      unawaited(_navigateToPage(const ReusableVideoListPage()));
-    }),
-    _buildExampleElementWidget('Fade placeholder', () {
-      unawaited(_navigateToPage(const FadePlaceholderPage()));
-    }),
-    _buildExampleElementWidget('Placeholder until play', () {
-      unawaited(_navigateToPage(const PlaceholderUntilPlayPage()));
-    }),
-    _buildExampleElementWidget('Change player theme', () {
-      unawaited(_navigateToPage(const ChangePlayerThemePage()));
-    }),
-    _buildExampleElementWidget('Overridden duration', () {
-      unawaited(_navigateToPage(const OverriddenDurationPage()));
-    }),
-    _buildExampleElementWidget('Picture in Picture', () {
-      unawaited(_navigateToPage(const PictureInPicturePage()));
-    }),
-    _buildExampleElementWidget('Controls always visible', () {
-      unawaited(_navigateToPage(const ControlsAlwaysVisiblePage()));
-    }),
-    // DRM works on Android and iOS only.
-    if (!kIsWeb && defaultTargetPlatform != TargetPlatform.macOS) ...[
-      _buildExampleElementWidget('DRM', () {
-        unawaited(_navigateToPage(const DrmPage()));
-      }),
-      _buildExampleElementWidget('ClearKey DRM', () {
-        unawaited(_navigateToPage(const ClearKeyPage()));
-      }),
-    ],
-    _buildExampleElementWidget('DASH', () {
-      unawaited(_navigateToPage(const DashPage()));
-    }),
-  ];
-
-  Widget _buildExampleElementWidget(String name, Function onClicked) => Material(
-    child: InkWell(
-      onTap: onClicked as void Function()?,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(name, style: const TextStyle(fontSize: 16)),
-          ),
-          const Divider(),
-        ],
-      ),
-    ),
-  );
-
-  Future<void> _navigateToPage(Widget routeWidget) =>
-      Navigator.push(context, MaterialPageRoute(builder: (context) => routeWidget));
 
   ///Save subtitles to file, so we can use it later
   Future<void> _saveAssetSubtitleToFile() async {
@@ -211,5 +103,205 @@ class _WelcomePageState extends State<WelcomePage> {
     final content = await rootBundle.load('assets/${Constants.logo}');
     final directory = await getApplicationDocumentsDirectory();
     File('${directory.path}/${Constants.logo}').writeAsBytesSync(content.buffer.asUint8List());
+  }
+}
+
+bool get _isAndroid => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+bool get _isMobile => _isAndroid || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
+
+/// Examples by topic. An example which the current platform does not support is left out.
+final List<_Section> _sections = [
+  _Section('Getting started', [
+    _Example(
+      Icons.play_circle_outline,
+      'Basic player',
+      'One line, from a URL or a file',
+      (_) => const BasicPlayerPage(),
+    ),
+    _Example(Icons.loop, 'Normal player', 'Autoplay and loop', (_) => const NormalPlayerPage()),
+    _Example(Icons.memory, 'Memory player', 'Video from bytes', (_) => const MemoryPlayerPage()),
+    _Example(Icons.subtitles_outlined, 'Subtitles', 'Subtitles from a file', (_) => const SubtitlesPage()),
+    _Example(Icons.high_quality_outlined, 'Resolutions', '360p, 720p and 1080p', (_) => const ResolutionsPage()),
+  ]),
+  _Section('Streaming', [
+    _Example(Icons.video_settings, 'HLS tracks', 'Select the video quality', (_) => const HlsTracksPage()),
+    _Example(Icons.audiotrack_outlined, 'HLS audio', 'Select the audio track', (_) => const HlsAudioPage()),
+    _Example(Icons.closed_caption_outlined, 'HLS subtitles', 'Select the language', (_) => const HlsSubtitlesPage()),
+    if (_isAndroid) _Example(Icons.stream, 'DASH', 'Tracks, audio and subtitles', (_) => const DashPage()),
+    if (_isMobile) _Example(Icons.download_outlined, 'Cache', 'Play without internet', (_) => const CachePage()),
+  ]),
+  _Section('Lists', [
+    _Example(Icons.playlist_play, 'Playlist', 'Videos one after another', (_) => const PlaylistPage()),
+    _Example(Icons.view_agenda_outlined, 'Video in list', 'Plays the visible item', (_) => const VideoListPage()),
+    _Example(
+      Icons.recycling,
+      'Reusable video list',
+      'Three players for all items',
+      (_) => const ReusableVideoListPage(),
+    ),
+  ]),
+  _Section('Controls', [
+    _Example(
+      Icons.tune,
+      'Controls configuration',
+      'Colors, icons and buttons',
+      (_) => const ControlsConfigurationPage(),
+    ),
+    _Example(
+      Icons.palette_outlined,
+      'Player theme',
+      'Material, Cupertino, custom',
+      (_) => const ChangePlayerThemePage(),
+    ),
+    _Example(
+      Icons.push_pin_outlined,
+      'Controls always visible',
+      'Never hide the controls',
+      (_) => const ControlsAlwaysVisiblePage(),
+    ),
+    _Example(
+      Icons.gamepad_outlined,
+      'Controller controls',
+      'Play and pause from code',
+      (_) => const ControllerControlsPage(),
+    ),
+    _Example(Icons.bolt_outlined, 'Event listener', 'All events of the player', (_) => const EventListenerPage()),
+  ]),
+  _Section('Display', [
+    _Example(
+      Icons.screen_rotation_outlined,
+      'Auto fullscreen orientation',
+      'Follows the video size',
+      (_) => const AutoFullscreenOrientationPage(),
+    ),
+    _Example(
+      Icons.rotate_90_degrees_ccw_outlined,
+      'Rotation and fit',
+      'Rotated by 90 degrees',
+      (_) => const RotationAndFitPage(),
+    ),
+    _Example(
+      Icons.aspect_ratio,
+      'Overridden aspect ratio',
+      '1:1 instead of 16:9',
+      (_) => const OverriddenAspectRatioPage(),
+    ),
+    _Example(
+      Icons.timer_outlined,
+      'Overridden duration',
+      'Only the first 10 seconds',
+      (_) => const OverriddenDurationPage(),
+    ),
+    _Example(
+      Icons.image_outlined,
+      'Placeholder until play',
+      'Image before the start',
+      (_) => const PlaceholderUntilPlayPage(),
+    ),
+    _Example(Icons.gradient, 'Fade placeholder', 'Image which fades out', (_) => const FadePlaceholderPage()),
+  ]),
+  _Section('System', [
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS)
+      _Example(
+        Icons.picture_in_picture_alt,
+        'Picture in Picture',
+        'Small window above other apps',
+        (_) => const PictureInPicturePage(),
+      ),
+    if (_isMobile) ...[
+      _Example(
+        Icons.notifications_outlined,
+        'Notification player',
+        'Controls in the notification',
+        (_) => const NotificationPlayerPage(),
+      ),
+      _Example(Icons.lock_outline, 'DRM', 'Widevine or FairPlay', (_) => const DrmPage()),
+    ],
+    if (_isAndroid)
+      _Example(Icons.key_outlined, 'ClearKey DRM', 'File, network and memory', (_) => const ClearKeyPage()),
+  ]),
+];
+
+class _Section {
+  const _Section(this.title, this.examples);
+
+  final String title;
+  final List<_Example> examples;
+}
+
+class _Example {
+  const _Example(this.icon, this.title, this.subtitle, this.builder);
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final WidgetBuilder builder;
+}
+
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Row(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Image.asset('assets/${Constants.logo}', height: 64, width: 64),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Better Player Plus', style: theme.textTheme.headlineSmall),
+              Text(
+                'Select an example',
+                style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard(this.section);
+
+  final _Section section;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    // A platform can support none of the examples of a section.
+    if (section.examples.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
+          child: Text(section.title, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+        ),
+        Card(
+          child: Column(
+            children: [
+              for (final example in section.examples)
+                ListTile(
+                  leading: Icon(example.icon, color: theme.colorScheme.primary),
+                  title: Text(example.title),
+                  subtitle: Text(example.subtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: example.builder)),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }

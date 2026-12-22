@@ -1,5 +1,6 @@
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_example/utils.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,39 +13,23 @@ class BasicPlayerPage extends StatefulWidget {
 }
 
 class _BasicPlayerPageState extends State<BasicPlayerPage> {
+  // The web has no file system.
+  final Future<String>? _filePath = kIsWeb ? null : Utils.getFileUrl(Constants.fileTestVideoUrl);
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Basic player')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Basic player created with the simplest factory method. Shows video from URL.',
-            style: TextStyle(fontSize: 16),
-          ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Basic player',
+    description: 'The simplest way to play a video: one factory method and a source.',
+    children: [
+      PlayerFrame(label: 'From a URL', child: BetterPlayer.network(Constants.bunnyClipUrl)),
+      if (_filePath != null)
+        FutureBuilder<String>(
+          future: _filePath,
+          builder: (context, snapshot) {
+            final String? path = snapshot.data;
+            return PlayerFrame(label: 'From a file', child: path == null ? const SizedBox() : BetterPlayer.file(path));
+          },
         ),
-        AspectRatio(aspectRatio: 16 / 9, child: BetterPlayer.network(Constants.forBiggerBlazesUrl)),
-        // The web has no file system.
-        if (!kIsWeb) ...[
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('Next player shows video from file.', style: TextStyle(fontSize: 16)),
-          ),
-          const SizedBox(height: 8),
-          FutureBuilder<String>(
-            future: Utils.getFileUrl(Constants.fileTestVideoUrl),
-            builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
-              if (snapshot.data != null) {
-                return BetterPlayer.file(snapshot.data!);
-              } else {
-                return const SizedBox();
-              }
-            },
-          ),
-        ],
-      ],
-    ),
+    ],
   );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,7 @@ class _ControllerControlsPageState extends State<ControllerControlsPage> {
     );
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
+      Constants.bigBuckBunnyUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(dataSource));
@@ -30,42 +31,23 @@ class _ControllerControlsPageState extends State<ControllerControlsPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Controller controls')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Control player with BetterPlayerController. You can control all '
-            'aspects of player without using UI of player.',
-            style: TextStyle(fontSize: 16),
-          ),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-        Wrap(
-          children: [
-            TextButton(onPressed: _betterPlayerController.play, child: const Text('Play')),
-            TextButton(onPressed: _betterPlayerController.pause, child: const Text('Pause')),
-            TextButton(
-              child: const Text('Hide controls'),
-              onPressed: () {
-                _betterPlayerController.setControlsVisibility(isVisible: false);
-              },
-            ),
-            TextButton(
-              child: const Text('Show controls'),
-              onPressed: () {
-                _betterPlayerController.setControlsVisibility(isVisible: true);
-              },
-            ),
-          ],
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Controller controls',
+    description: 'BetterPlayerController controls the player without the player UI.',
+    actions: [
+      ExampleAction(icon: Icons.play_arrow, label: 'Play', onPressed: _betterPlayerController.play),
+      ExampleAction(icon: Icons.pause, label: 'Pause', onPressed: _betterPlayerController.pause),
+      ExampleAction(
+        icon: Icons.visibility,
+        label: 'Show controls',
+        onPressed: () => _betterPlayerController.setControlsVisibility(isVisible: true),
+      ),
+      ExampleAction(
+        icon: Icons.visibility_off,
+        label: 'Hide controls',
+        onPressed: () => _betterPlayerController.setControlsVisibility(isVisible: false),
+      ),
+    ],
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

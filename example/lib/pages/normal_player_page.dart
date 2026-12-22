@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,23 +26,16 @@ class _NormalPlayerPageState extends State<NormalPlayerPage> {
       looping: true,
       deviceOrientationsAfterFullScreen: [DeviceOrientation.portraitDown, DeviceOrientation.portraitUp],
     );
-    _betterPlayerDataSource = BetterPlayerDataSource(BetterPlayerDataSourceType.network, Constants.forBiggerBlazesUrl);
+    _betterPlayerDataSource = BetterPlayerDataSource(BetterPlayerDataSourceType.network, Constants.sintelTrailerUrl);
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(_betterPlayerDataSource));
     super.initState();
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Normal player page')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Normal player',
+    description: 'Player which starts automatically and plays in a loop.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

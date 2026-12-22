@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,38 +29,24 @@ class _ControlsAlwaysVisiblePageState extends State<ControlsAlwaysVisiblePage> {
   Future<void> _setupDataSource() async {
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
+      Constants.bigBuckBunnyUrl,
     );
     await _betterPlayerController.setupDataSource(dataSource);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Controls always visible')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Controls are always visible. Click on button below to'
-            ' enable/disable this mode.',
-            style: TextStyle(fontSize: 16),
-          ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Controls always visible',
+    description: 'The controls can stay on the screen all the time.',
+    actions: [
+      ExampleAction(
+        icon: Icons.push_pin_outlined,
+        label: 'Toggle always visible',
+        onPressed: () => _betterPlayerController.setControlsAlwaysVisible(
+          controlsAlwaysVisible: !_betterPlayerController.controlsAlwaysVisible,
         ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            _betterPlayerController.setControlsAlwaysVisible(
-              controlsAlwaysVisible: !_betterPlayerController.controlsAlwaysVisible,
-            );
-          },
-          child: const Text('Toggle always visible controls'),
-        ),
-      ],
-    ),
+      ),
+    ],
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

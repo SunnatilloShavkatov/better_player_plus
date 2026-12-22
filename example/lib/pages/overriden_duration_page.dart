@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,7 +29,7 @@ class _OverriddenDurationPageState extends State<OverriddenDurationPage> {
   Future<void> _setupDataSource() async {
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
+      Constants.bigBuckBunnyUrl,
 
       ///Play only 10 seconds of this video.
       overriddenDuration: const Duration(seconds: 10),
@@ -37,24 +38,9 @@ class _OverriddenDurationPageState extends State<OverriddenDurationPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Overridden duration')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Duration of this video is overridden. Now this video will have'
-            ' 10 seconds only.',
-            style: TextStyle(fontSize: 16),
-          ),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Overridden duration',
+    description: 'The duration is overridden: only the first 10 seconds of the video are played.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

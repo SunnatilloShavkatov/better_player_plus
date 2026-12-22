@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_example/utils.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -96,50 +97,26 @@ class _ClearKeyState extends State<ClearKeyPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('ClearKey DRM')),
-    body: SingleChildScrollView(
-      child: Column(
-        children: [
-          const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('ClearKey Protection  with valid key.', style: TextStyle(fontSize: 16)),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _clearKeyControllerFile),
-          ),
-          const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('ClearKey Protection with invalid key.', style: TextStyle(fontSize: 16)),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _clearKeyControllerBroken),
-          ),
-          const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('ClearKey Protection Network with valid key.', style: TextStyle(fontSize: 16)),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _clearKeyControllerNetwork),
-          ),
-          const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('ClearKey Protection Asset with valid key.', style: TextStyle(fontSize: 16)),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _clearKeyControllerMemory),
-          ),
-          const SizedBox(height: 100),
-        ],
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'ClearKey DRM',
+    description: 'Encrypted videos which are decrypted with a ClearKey. Android only.',
+    children: [
+      PlayerFrame(
+        label: 'Valid key, file',
+        child: BetterPlayer(controller: _clearKeyControllerFile),
       ),
-    ),
+      PlayerFrame(
+        label: 'Invalid key, the video must not play',
+        child: BetterPlayer(controller: _clearKeyControllerBroken),
+      ),
+      PlayerFrame(
+        label: 'Valid key, network',
+        child: BetterPlayer(controller: _clearKeyControllerNetwork),
+      ),
+      PlayerFrame(
+        label: 'Valid key, memory',
+        child: BetterPlayer(controller: _clearKeyControllerMemory),
+      ),
+    ],
   );
 }

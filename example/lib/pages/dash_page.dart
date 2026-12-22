@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,20 +31,9 @@ class _DashPageState extends State<DashPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Dash page')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Player with DASH audio tracks, subtitles and tracks.', style: TextStyle(fontSize: 16)),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'DASH',
+    description: 'DASH stream with video tracks, audio tracks and subtitles.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

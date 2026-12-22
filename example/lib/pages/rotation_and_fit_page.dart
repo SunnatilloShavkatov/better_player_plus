@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +20,7 @@ class _RotationAndFitPageState extends State<RotationAndFitPage> {
     const BetterPlayerConfiguration betterPlayerConfiguration = BetterPlayerConfiguration(aspectRatio: 1, rotation: 90);
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.forBiggerBlazesUrl,
+      Constants.sintelTrailerUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(dataSource));
@@ -27,17 +28,9 @@ class _RotationAndFitPageState extends State<RotationAndFitPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Rotation and fit')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Player with different rotation and fit.', style: TextStyle(fontSize: 16)),
-        ),
-        AspectRatio(aspectRatio: 1, child: BetterPlayer(controller: _betterPlayerController)),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Rotation and fit',
+    description: 'Video rotated by 90 degrees.',
+    children: [PlayerFrame(aspectRatio: 1, child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

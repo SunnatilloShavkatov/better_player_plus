@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,24 +36,9 @@ class _MemoryPlayerPageState extends State<MemoryPlayerPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Memory player')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Memory player with plays video from bytes list. In this example '
-            'asset bytes are read to list and then used in player.',
-            style: TextStyle(fontSize: 16),
-          ),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Memory player',
+    description: 'Plays a video from a list of bytes. Here the bytes are read from an asset.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_example/utils.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,117 +15,85 @@ class PlaylistPage extends StatefulWidget {
 }
 
 class _PlaylistPageState extends State<PlaylistPage> {
-  _PlaylistPageState() {
-    _betterPlayerConfiguration = const BetterPlayerConfiguration(
-      aspectRatio: 1,
-      fit: BoxFit.cover,
-      showPlaceholderUntilPlay: true,
-      subtitlesConfiguration: BetterPlayerSubtitlesConfiguration(fontSize: 10),
-      deviceOrientationsAfterFullScreen: [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
-    );
-    _betterPlayerPlaylistConfiguration = const BetterPlayerPlaylistConfiguration();
-  }
+  static const BetterPlayerConfiguration _betterPlayerConfiguration = BetterPlayerConfiguration(
+    aspectRatio: 16 / 9,
+    fit: BoxFit.contain,
+    showPlaceholderUntilPlay: true,
+    subtitlesConfiguration: BetterPlayerSubtitlesConfiguration(fontSize: 10),
+    deviceOrientationsAfterFullScreen: [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
+  );
+
   final GlobalKey<BetterPlayerPlaylistState> _betterPlayerPlaylistStateKey = GlobalKey();
-  final List<BetterPlayerDataSource> _dataSourceList = [];
-  late BetterPlayerConfiguration _betterPlayerConfiguration;
-  late BetterPlayerPlaylistConfiguration _betterPlayerPlaylistConfiguration;
+  late final Future<List<BetterPlayerDataSource>> _dataSources = _createDataSources();
 
-  Future<List<BetterPlayerDataSource>> setupData() async {
-    _dataSourceList
-      ..add(
-        BetterPlayerDataSource(
-          BetterPlayerDataSourceType.network,
-          Constants.forBiggerBlazesUrl,
-          subtitles: BetterPlayerSubtitlesSource.single(
-            type: BetterPlayerSubtitlesSourceType.file,
-            url: await Utils.getFileUrl(Constants.fileExampleSubtitlesUrl),
-          ),
-          placeholder: Image.network(Constants.catImageUrl, fit: BoxFit.cover),
-        ),
-      )
-      ..add(
-        BetterPlayerDataSource(
-          BetterPlayerDataSourceType.network,
-          Constants.bugBuckBunnyVideoUrl,
-          placeholder: Image.network(Constants.catImageUrl, fit: BoxFit.cover),
-        ),
-      )
-      ..add(BetterPlayerDataSource(BetterPlayerDataSourceType.network, Constants.forBiggerJoyridesVideoUrl));
+  BetterPlayerPlaylistController? get _playlistController =>
+      _betterPlayerPlaylistStateKey.currentState?.betterPlayerPlaylistController;
 
-    return _dataSourceList;
+  Future<List<BetterPlayerDataSource>> _createDataSources() async => [
+    _createDataSource(Constants.sintelTrailerUrl, subtitles: await Utils.getExampleSubtitles()),
+    _createDataSource(Constants.bunnyClipUrl),
+    _createDataSource(Constants.butterflyUrl),
+  ];
+
+  BetterPlayerDataSource _createDataSource(String url, {List<BetterPlayerSubtitlesSource>? subtitles}) =>
+      BetterPlayerDataSource(
+        BetterPlayerDataSourceType.network,
+        url,
+        subtitles: subtitles,
+        placeholder: Image.network(Constants.placeholderUrl, fit: BoxFit.cover),
+      );
+
+  void _showCurrentIndex() {
+    final int? index = _playlistController?.currentDataSourceIndex;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(index == null ? 'Nothing is playing' : 'Video ${index + 1} is playing')));
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Playlist')),
-    body: FutureBuilder<List<BetterPlayerDataSource>>(
-      future: setupData(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Text('Building!');
-        } else {
-          return ListView(
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: Text(
-                  'Playlist widget will load automatically next video once current '
-                  "finishes. User can't use player controls when video is changing.",
-                ),
-              ),
-              AspectRatio(
-                aspectRatio: 1,
-                child: BetterPlayerPlaylist(
-                  key: _betterPlayerPlaylistStateKey,
-                  betterPlayerConfiguration: _betterPlayerConfiguration,
-                  betterPlayerPlaylistConfiguration: _betterPlayerPlaylistConfiguration,
-                  betterPlayerDataSourceList: snapshot.data!,
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  _betterPlayerPlaylistController!.setupDataSource(0);
-                },
-                child: const Text('Change to first data source'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  _betterPlayerPlaylistController!.setupDataSource(2);
-                },
-                child: const Text('Change to last source'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  debugPrint('Currently playing video: ${_betterPlayerPlaylistController!.currentDataSourceIndex}');
-                },
-                child: const Text('Check currently playing video index'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  unawaited(_betterPlayerPlaylistController!.betterPlayerController!.pause());
-                },
-                child: const Text('Pause current video with BetterPlayerController'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  final list = [
-                    BetterPlayerDataSource(
-                      BetterPlayerDataSourceType.network,
-                      Constants.bugBuckBunnyVideoUrl,
-                      placeholder: Image.network(Constants.catImageUrl, fit: BoxFit.cover),
-                    ),
-                  ];
-                  _betterPlayerPlaylistController?.setupDataSourceList(list);
-                },
-                child: const Text('Setup new data source list'),
-              ),
-            ],
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Playlist',
+    description: 'The next video starts when the current one ends. The controls are off while the video changes.',
+    actions: [
+      ExampleAction(
+        icon: Icons.first_page,
+        label: 'First video',
+        onPressed: () => _playlistController?.setupDataSource(0),
+      ),
+      ExampleAction(
+        icon: Icons.last_page,
+        label: 'Last video',
+        onPressed: () => _playlistController?.setupDataSource(2),
+      ),
+      ExampleAction(
+        icon: Icons.pause,
+        label: 'Pause',
+        onPressed: () => unawaited(_playlistController?.betterPlayerController?.pause()),
+      ),
+      ExampleAction(icon: Icons.info_outline, label: 'Current video', onPressed: _showCurrentIndex),
+      ExampleAction(
+        icon: Icons.playlist_play,
+        label: 'New playlist',
+        onPressed: () => _playlistController?.setupDataSourceList([_createDataSource(Constants.beeUrl)]),
+      ),
+    ],
+    children: [
+      FutureBuilder<List<BetterPlayerDataSource>>(
+        future: _dataSources,
+        builder: (context, snapshot) {
+          final List<BetterPlayerDataSource>? dataSources = snapshot.data;
+          return PlayerFrame(
+            child: dataSources == null
+                ? const Center(child: CircularProgressIndicator())
+                : BetterPlayerPlaylist(
+                    key: _betterPlayerPlaylistStateKey,
+                    betterPlayerConfiguration: _betterPlayerConfiguration,
+                    betterPlayerPlaylistConfiguration: const BetterPlayerPlaylistConfiguration(),
+                    betterPlayerDataSourceList: dataSources,
+                  ),
           );
-        }
-      },
-    ),
+        },
+      ),
+    ],
   );
-
-  BetterPlayerPlaylistController? get _betterPlayerPlaylistController =>
-      _betterPlayerPlaylistStateKey.currentState!.betterPlayerPlaylistController;
 }

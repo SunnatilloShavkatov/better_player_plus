@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,7 @@ class _HlsSubtitlesPageState extends State<HlsSubtitlesPage> {
     );
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.hlsPlaylistUrl,
+      Constants.hlsSubtitlesUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(dataSource));
@@ -43,26 +44,9 @@ class _HlsSubtitlesPageState extends State<HlsSubtitlesPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('HLS subtitles')),
-    body: SingleChildScrollView(
-      child: Column(
-        children: [
-          const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Player with HLS stream which loads subtitles from HLS.'
-              ' You can choose subtitles by using overflow menu (3 dots in right corner).',
-              style: TextStyle(fontSize: 16),
-            ),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _betterPlayerController),
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'HLS subtitles',
+    description: 'Subtitles come from the HLS stream. Open the menu (three dots) to select a language.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

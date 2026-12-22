@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DrmPage extends StatefulWidget {
@@ -12,9 +14,9 @@ class DrmPage extends StatefulWidget {
 }
 
 class _DrmPageState extends State<DrmPage> {
-  late BetterPlayerController _tokenController;
-  late BetterPlayerController _widevineController;
-  late BetterPlayerController _fairplayController;
+  // Widevine works on Android only, FairPlay on iOS only.
+  final bool _isAndroid = defaultTargetPlatform == TargetPlatform.android;
+  late BetterPlayerController _betterPlayerController;
 
   @override
   void initState() {
@@ -22,81 +24,37 @@ class _DrmPageState extends State<DrmPage> {
       aspectRatio: 16 / 9,
       fit: BoxFit.contain,
     );
-    final BetterPlayerDataSource tokenDataSource = BetterPlayerDataSource(
-      BetterPlayerDataSourceType.network,
-      Constants.tokenEncodedHlsUrl,
-      videoFormat: BetterPlayerVideoFormat.hls,
-      drmConfiguration: BetterPlayerDrmConfiguration(
-        drmType: BetterPlayerDrmType.token,
-        token: Constants.tokenEncodedHlsToken,
-      ),
-    );
-    _tokenController = BetterPlayerController(betterPlayerConfiguration);
-    unawaited(_tokenController.setupDataSource(tokenDataSource));
-
-    _widevineController = BetterPlayerController(betterPlayerConfiguration);
-    final BetterPlayerDataSource widevineDataSource = BetterPlayerDataSource(
-      BetterPlayerDataSourceType.network,
-      Constants.widevineVideoUrl,
-      drmConfiguration: BetterPlayerDrmConfiguration(
-        drmType: BetterPlayerDrmType.widevine,
-        licenseUrl: Constants.widevineLicenseUrl,
-        headers: {'Test': 'Test2'},
-      ),
-    );
-    unawaited(_widevineController.setupDataSource(widevineDataSource));
-
-    _fairplayController = BetterPlayerController(betterPlayerConfiguration);
-    final BetterPlayerDataSource fairplayDataSource = BetterPlayerDataSource(
-      BetterPlayerDataSourceType.network,
-      Constants.fairplayHlsUrl,
-      drmConfiguration: BetterPlayerDrmConfiguration(
-        drmType: BetterPlayerDrmType.fairplay,
-        certificateUrl: Constants.fairplayCertificateUrl,
-        licenseUrl: Constants.fairplayLicenseUrl,
-      ),
-    );
-    unawaited(_fairplayController.setupDataSource(fairplayDataSource));
-
+    _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
+    unawaited(_betterPlayerController.setupDataSource(_isAndroid ? _widevineDataSource() : _fairplayDataSource()));
     super.initState();
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('DRM player')),
-    body: SingleChildScrollView(
-      child: Column(
-        children: [
-          const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('Auth token based DRM.', style: TextStyle(fontSize: 16)),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _tokenController),
-          ),
-          const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('Widevine - license url based DRM. Works only for Android.', style: TextStyle(fontSize: 16)),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _widevineController),
-          ),
-          const SizedBox(height: 16),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('Fairplay - certificate url based EZDRM. Works only for iOS.', style: TextStyle(fontSize: 16)),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: BetterPlayer(controller: _fairplayController),
-          ),
-          const SizedBox(height: 100),
-        ],
-      ),
+  BetterPlayerDataSource _widevineDataSource() => BetterPlayerDataSource(
+    BetterPlayerDataSourceType.network,
+    Constants.widevineVideoUrl,
+    drmConfiguration: BetterPlayerDrmConfiguration(
+      drmType: BetterPlayerDrmType.widevine,
+      licenseUrl: Constants.widevineLicenseUrl,
+      headers: {'Test': 'Test2'},
     ),
+  );
+
+  BetterPlayerDataSource _fairplayDataSource() => BetterPlayerDataSource(
+    BetterPlayerDataSourceType.network,
+    Constants.fairplayHlsUrl,
+    drmConfiguration: BetterPlayerDrmConfiguration(
+      drmType: BetterPlayerDrmType.fairplay,
+      certificateUrl: Constants.fairplayCertificateUrl,
+      licenseUrl: Constants.fairplayLicenseUrl,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'DRM',
+    description: _isAndroid
+        ? 'Widevine stream, the key comes from a license URL.'
+        : 'FairPlay stream (EZDRM) with a certificate URL. It needs a real device, the simulator has no FairPlay.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,12 +32,12 @@ class _PlaceholderUntilPlayPageState extends State<PlaceholderUntilPlayPage> {
     );
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
+      Constants.bigBuckBunnyUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(dataSource));
     _betterPlayerController.addEventsListener((event) {
-      if (event.betterPlayerEventType == BetterPlayerEventType.play) {
+      if (event.betterPlayerEventType == BetterPlayerEventType.play && !_placeholderStreamController.isClosed) {
         _setPlaceholderVisibleState(false);
       }
     });
@@ -52,24 +53,14 @@ class _PlaceholderUntilPlayPageState extends State<PlaceholderUntilPlayPage> {
   ///widget.
   Widget _buildVideoPlaceholder() => StreamBuilder<bool>(
     stream: _placeholderStreamController.stream,
-    builder: (context, snapshot) => _showPlaceholder ? Image.network(Constants.placeholderUrl) : const SizedBox(),
+    builder: (context, snapshot) =>
+        _showPlaceholder ? Image.network(Constants.placeholderUrl, fit: BoxFit.cover) : const SizedBox(),
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Placeholder until play')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Normal player with placeholder shown until video is started.', style: TextStyle(fontSize: 16)),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Placeholder until play',
+    description: 'The placeholder is shown until the video starts.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

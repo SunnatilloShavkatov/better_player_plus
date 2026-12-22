@@ -1,7 +1,6 @@
-import 'dart:async';
-
 import 'package:better_player_example/constants.dart';
 import 'package:better_player_example/pages/custom_controls/custom_controls_widget.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,96 +12,48 @@ class ChangePlayerThemePage extends StatefulWidget {
 }
 
 class _ChangePlayerThemePageState extends State<ChangePlayerThemePage> {
-  late BetterPlayerController _betterPlayerController;
-  BetterPlayerDataSource? _dataSource;
   BetterPlayerTheme _playerTheme = BetterPlayerTheme.material;
+  late BetterPlayerController _betterPlayerController = _createController();
 
-  @override
-  void initState() {
-    super.initState();
-    const String url = Constants.bugBuckBunnyVideoUrl;
-    _dataSource = BetterPlayerDataSource(BetterPlayerDataSourceType.network, url);
-    _betterPlayerController = BetterPlayerController(
-      BetterPlayerConfiguration(controlsConfiguration: BetterPlayerControlsConfiguration(playerTheme: _playerTheme)),
-      betterPlayerDataSource: _dataSource,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Change player theme')),
-    body: SingleChildScrollView(
-      child: Column(
-        children: [
-          const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Player with the possibility to change the theme. Click on '
-              'buttons below to change theme of player.',
-              style: TextStyle(fontSize: 16),
-            ),
-          ),
-          BetterPlayer(controller: _betterPlayerController),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              MaterialButton(
-                child: const Text('MATERIAL'),
-                onPressed: () {
-                  setState(() {
-                    _playerTheme = BetterPlayerTheme.material;
-                    unawaited(_betterPlayerController.pause());
-                    _betterPlayerController = BetterPlayerController(
-                      BetterPlayerConfiguration(
-                        controlsConfiguration: BetterPlayerControlsConfiguration(playerTheme: _playerTheme),
-                      ),
-                      betterPlayerDataSource: _dataSource,
-                    );
-                  });
-                },
-              ),
-              MaterialButton(
-                child: const Text('CUPERTINO'),
-                onPressed: () {
-                  setState(() {
-                    _playerTheme = BetterPlayerTheme.cupertino;
-                    unawaited(_betterPlayerController.pause());
-                    _betterPlayerController = BetterPlayerController(
-                      BetterPlayerConfiguration(
-                        controlsConfiguration: BetterPlayerControlsConfiguration(playerTheme: _playerTheme),
-                      ),
-                      betterPlayerDataSource: _dataSource,
-                    );
-                  });
-                },
-              ),
-              MaterialButton(
-                child: const Text('CUSTOM'),
-                onPressed: () {
-                  setState(() {
-                    _playerTheme = BetterPlayerTheme.custom;
-                    unawaited(_betterPlayerController.pause());
-                    _betterPlayerController = BetterPlayerController(
-                      BetterPlayerConfiguration(
-                        controlsConfiguration: BetterPlayerControlsConfiguration(
-                          playerTheme: _playerTheme,
-                          customControlsBuilder: (controller, onControlsVisibilityChanged, controlsConfiguration) =>
-                              CustomControlsWidget(
-                                controller: controller,
-                                onControlsVisibilityChanged: onControlsVisibilityChanged,
-                              ),
-                        ),
-                      ),
-                      betterPlayerDataSource: _dataSource,
-                    );
-                  });
-                },
-              ),
-            ],
-          ),
-        ],
+  BetterPlayerController _createController() => BetterPlayerController(
+    BetterPlayerConfiguration(
+      aspectRatio: 16 / 9,
+      fit: BoxFit.contain,
+      controlsConfiguration: BetterPlayerControlsConfiguration(
+        playerTheme: _playerTheme,
+        customControlsBuilder: _playerTheme == BetterPlayerTheme.custom
+            ? (controller, onControlsVisibilityChanged, controlsConfiguration) =>
+                  CustomControlsWidget(controller: controller, onControlsVisibilityChanged: onControlsVisibilityChanged)
+            : null,
       ),
     ),
+    betterPlayerDataSource: BetterPlayerDataSource(BetterPlayerDataSourceType.network, Constants.bunnyClipUrl),
+  );
+
+  void _changeTheme(BetterPlayerTheme theme) => setState(() {
+    _playerTheme = theme;
+    // The key below replaces the player, and the removed player disposes its controller.
+    _betterPlayerController = _createController();
+  });
+
+  @override
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Player theme',
+    description: 'The player has Material and Cupertino controls, or you can build your own.',
+    children: [
+      PlayerFrame(
+        child: BetterPlayer(key: ValueKey(_playerTheme), controller: _betterPlayerController),
+      ),
+      const SizedBox(height: 16),
+      SegmentedButton<BetterPlayerTheme>(
+        segments: const [
+          ButtonSegment(value: BetterPlayerTheme.material, label: Text('Material')),
+          ButtonSegment(value: BetterPlayerTheme.cupertino, label: Text('Cupertino')),
+          ButtonSegment(value: BetterPlayerTheme.custom, label: Text('Custom')),
+        ],
+        selected: {_playerTheme},
+        onSelectionChanged: (selection) => _changeTheme(selection.first),
+      ),
+    ],
   );
 }

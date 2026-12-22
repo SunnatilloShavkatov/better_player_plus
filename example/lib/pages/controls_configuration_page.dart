@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +39,7 @@ class _ControlsConfigurationPageState extends State<ControlsConfigurationPage> {
     );
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
+      Constants.bigBuckBunnyUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(dataSource));
@@ -46,33 +47,20 @@ class _ControlsConfigurationPageState extends State<ControlsConfigurationPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Controls configuration')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Player with customized controls via BetterPlayerControlsConfiguration.',
-            style: TextStyle(fontSize: 16),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Controls configuration',
+    description: 'Colors, icons and buttons are changed with BetterPlayerControlsConfiguration.',
+    actions: [
+      ExampleAction(
+        icon: Icons.restart_alt,
+        label: 'Reset settings',
+        onPressed: () => setState(
+          () => _betterPlayerController.setBetterPlayerControlsConfiguration(
+            const BetterPlayerControlsConfiguration(overflowModalColor: Colors.amberAccent),
           ),
         ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            setState(() {
-              _betterPlayerController.setBetterPlayerControlsConfiguration(
-                const BetterPlayerControlsConfiguration(overflowModalColor: Colors.amberAccent),
-              );
-            });
-          },
-          child: const Text('Reset settings'),
-        ),
-      ],
-    ),
+      ),
+    ],
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

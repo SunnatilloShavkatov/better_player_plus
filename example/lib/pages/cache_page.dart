@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ class _CachePageState extends State<CachePage> {
     );
     _betterPlayerDataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.phantomVideoUrl,
+      Constants.sintelTrailerUrl,
       cacheConfiguration: const BetterPlayerCacheConfiguration(
         useCache: true,
         preCacheSize: 10 * 1024 * 1024,
@@ -37,50 +38,32 @@ class _CachePageState extends State<CachePage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Cache')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Player with cache enabled. To test this feature, first plays '
-            'video, then leave this page, turn internet off and enter '
-            'page again. You should be able to play video without '
-            'internet connection.',
-            style: TextStyle(fontSize: 16),
-          ),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-        TextButton(
-          child: const Text('Start pre cache'),
-          onPressed: () {
-            unawaited(_betterPlayerController.preCache(_betterPlayerDataSource));
-          },
-        ),
-        TextButton(
-          child: const Text('Stop pre cache'),
-          onPressed: () {
-            unawaited(_betterPlayerController.stopPreCache(_betterPlayerDataSource));
-          },
-        ),
-        TextButton(
-          child: const Text('Play video'),
-          onPressed: () {
-            unawaited(_betterPlayerController.setupDataSource(_betterPlayerDataSource));
-          },
-        ),
-        TextButton(
-          child: const Text('Clear cache'),
-          onPressed: () {
-            unawaited(_betterPlayerController.clearCache());
-          },
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Cache',
+    description:
+        'Play the video, leave this page, turn the internet off and open the page again: the video plays from the cache.',
+    actions: [
+      ExampleAction(
+        icon: Icons.play_arrow,
+        label: 'Play video',
+        onPressed: () => unawaited(_betterPlayerController.setupDataSource(_betterPlayerDataSource)),
+      ),
+      ExampleAction(
+        icon: Icons.download,
+        label: 'Start pre-cache',
+        onPressed: () => unawaited(_betterPlayerController.preCache(_betterPlayerDataSource)),
+      ),
+      ExampleAction(
+        icon: Icons.stop,
+        label: 'Stop pre-cache',
+        onPressed: () => unawaited(_betterPlayerController.stopPreCache(_betterPlayerDataSource)),
+      ),
+      ExampleAction(
+        icon: Icons.delete_outline,
+        label: 'Clear cache',
+        onPressed: () => unawaited(_betterPlayerController.clearCache()),
+      ),
+    ],
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +25,7 @@ class _EventListenerPageState extends State<EventListenerPage> {
     );
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
+      Constants.bigBuckBunnyUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(dataSource));
@@ -49,45 +50,44 @@ class _EventListenerPageState extends State<EventListenerPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Event listener')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'Better Player exposes events which can be listened with event '
-            'listener. Start player to see events flowing.',
-            style: TextStyle(fontSize: 16),
-          ),
-        ),
-        const SizedBox(height: 8),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-        const SizedBox(height: 8),
-        Expanded(
-          child: StreamBuilder(
-            stream: _eventStreamController.stream,
-            builder: (context, snapshot) => ListView(
-              children: events
-                  .map(
-                    (event) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Event: ${event.betterPlayerEventType} '
-                          'parameters: ${event.parameters ?? <String, dynamic>{}}',
-                        ),
-                        const Divider(),
-                      ],
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: ExamplePage.maxContentWidth),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const ExampleDescription('Start the player to see its events, the latest one is on top.'),
+                const SizedBox(height: 16),
+                PlayerFrame(child: BetterPlayer(controller: _betterPlayerController)),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: StreamBuilder(
+                    stream: _eventStreamController.stream,
+                    builder: (context, snapshot) => ListView.separated(
+                      itemCount: events.length,
+                      separatorBuilder: (context, index) => const Divider(height: 1),
+                      itemBuilder: (context, index) => _buildEvent(events[index]),
                     ),
-                  )
-                  .toList(),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     ),
   );
+
+  Widget _buildEvent(BetterPlayerEvent event) {
+    final Map<String, dynamic>? parameters = event.parameters;
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      title: Text(event.betterPlayerEventType.name),
+      subtitle: parameters == null || parameters.isEmpty ? null : Text('$parameters'),
+    );
+  }
 }

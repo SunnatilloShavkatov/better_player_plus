@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,16 +27,22 @@ class _FadePlaceholderPageState extends State<FadePlaceholderPage> {
     );
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.forBiggerBlazesUrl,
+      Constants.sintelTrailerUrl,
     );
     _betterPlayerController = BetterPlayerController(betterPlayerConfiguration);
     unawaited(_betterPlayerController.setupDataSource(dataSource));
     _betterPlayerController.addEventsListener((event) {
-      if (event.betterPlayerEventType == BetterPlayerEventType.play) {
+      if (event.betterPlayerEventType == BetterPlayerEventType.play && !_playController.isClosed) {
         _playController.add(false);
       }
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_playController.close());
+    super.dispose();
   }
 
   Widget _buildPlaceholder() => StreamBuilder<bool>(
@@ -47,27 +54,16 @@ class _FadePlaceholderPageState extends State<FadePlaceholderPage> {
         opacity: showPlaceholder ? 1.0 : 0.0,
         child: AspectRatio(
           aspectRatio: 16 / 9,
-          child: Image.network(Constants.catImageUrl, fit: BoxFit.fill),
+          child: Image.network(Constants.placeholderUrl, fit: BoxFit.cover),
         ),
       );
     },
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Fade placeholder player')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Normal player with placeholder which fade.', style: TextStyle(fontSize: 16)),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Fade placeholder',
+    description: 'The placeholder fades out when the video starts.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }

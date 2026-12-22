@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:better_player_example/constants.dart';
+import 'package:better_player_example/widgets/example_page.dart';
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,35 +27,23 @@ class _NotificationPlayerPageState extends State<NotificationPlayerPage> {
   }
 
   Future<void> _setupDataSource() async {
-    // String imageUrl = await Utils.getFileUrl(Constants.logo);
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource(
       BetterPlayerDataSourceType.network,
-      Constants.elephantDreamVideoUrl,
-      notificationConfiguration: BetterPlayerNotificationConfiguration(
+      Constants.bigBuckBunnyUrl,
+      notificationConfiguration: const BetterPlayerNotificationConfiguration(
         showNotification: true,
-        title: 'Elephant dream',
-        author: 'Some author',
-        imageUrl: Constants.catImageUrl,
+        title: 'Big Buck Bunny',
+        author: 'Blender Foundation',
+        imageUrl: Constants.placeholderUrl,
       ),
     );
     await _betterPlayerController.setupDataSource(dataSource);
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Notification player')),
-    body: Column(
-      children: [
-        const SizedBox(height: 8),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Click play on player to show notification in status bar.', style: TextStyle(fontSize: 16)),
-        ),
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: BetterPlayer(controller: _betterPlayerController),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => ExamplePage(
+    title: 'Notification player',
+    description: 'Press play to show the player controls in the system notification.',
+    children: [PlayerFrame(child: BetterPlayer(controller: _betterPlayerController))],
   );
 }
