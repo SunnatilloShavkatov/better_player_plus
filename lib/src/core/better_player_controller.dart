@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:better_player_plus/src/configuration/better_player_controller_event.dart';
 import 'package:better_player_plus/src/core/better_player_utils.dart';
 import 'package:better_player_plus/src/enum/aspect_enum.dart';
+import 'package:better_player_plus/src/io/platform_io.dart';
 import 'package:better_player_plus/src/subtitles/better_player_subtitle.dart';
 import 'package:better_player_plus/src/subtitles/better_player_subtitles_factory.dart';
 import 'package:better_player_plus/src/video_player/video_player.dart';
@@ -12,7 +12,6 @@ import 'package:better_player_plus/src/video_player/video_player_platform_interf
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path_provider/path_provider.dart';
 
 ///Class used to control overall Better Player behavior. Main class to change
 ///state of Better Player.
@@ -265,7 +264,7 @@ class BetterPlayerController {
     // enabled PiP. Not awaited on purpose: the call goes through the same method
     // channel as the data source, so the native side gets it first, and waiting
     // here would delay the data source setup.
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
       unawaited(
         videoPlayerController
             ?.setAutomaticPictureInPicture(enabled: betterPlayerConfiguration.controlsConfiguration.enablePip)
@@ -478,7 +477,7 @@ class BetterPlayerController {
           clearKey: _betterPlayerDataSource?.drmConfiguration?.clearKey,
         );
       case BetterPlayerDataSourceType.memory:
-        final file = await _createFile(
+        final file = await createTempMediaFile(
           _betterPlayerDataSource!.bytes!,
           extension: _betterPlayerDataSource!.videoExtension,
         );
@@ -501,15 +500,6 @@ class BetterPlayerController {
         }
     }
     await _initializeVideo();
-  }
-
-  ///Create file from provided list of bytes. File will be created in temporary
-  ///directory.
-  Future<File> _createFile(List<int> bytes, {String? extension = 'temp'}) async {
-    final String dir = (await getTemporaryDirectory()).path;
-    final File temp = File('$dir/better_player_${DateTime.now().millisecondsSinceEpoch}.$extension');
-    await temp.writeAsBytes(bytes);
-    return temp;
   }
 
   ///Initializes video based on configuration. Invoke actions which need to be
@@ -699,12 +689,16 @@ class BetterPlayerController {
   ///Show or hide controls manually
   // Public API kept positional to avoid a breaking change for package users.
   void setControlsVisibility({required bool isVisible}) {
+    // The hide animation of the controls can end after the controller is disposed.
+    if (_disposed) {
+      return;
+    }
     _controlsVisibilityStreamController.add(isVisible);
   }
 
   ///Enable/disable controls (when enabled = false, controls will be always hidden)
   void setControlsEnabled({required bool enabled}) {
-    if (!enabled) {
+    if (!enabled && !_disposed) {
       _controlsVisibilityStreamController.add(false);
     }
     _controlsEnabled = enabled;
@@ -1037,17 +1031,23 @@ class BetterPlayerController {
     final bool isPipSupported = (await videoPlayerController!.isPictureInPictureSupported()) ?? false;
 
     if (isPipSupported) {
+      if (kIsWeb) {
+        // The page stays visible next to the browser's PiP window, so the controls stay enabled.
+        _wasInFullScreenBeforePiP = _isFullScreen;
+        _wasControlsEnabledBeforePiP = false;
+        return videoPlayerController?.enablePictureInPicture();
+      }
       _wasInFullScreenBeforePiP = _isFullScreen;
       _wasControlsEnabledBeforePiP = _controlsEnabled;
       setControlsEnabled(enabled: false);
-      if (Platform.isAndroid) {
+      if (isAndroid) {
         _wasInFullScreenBeforePiP = _isFullScreen;
         await videoPlayerController?.enablePictureInPicture(left: 0, top: 0, width: 0, height: 0);
         enterFullScreen();
         _postEvent(BetterPlayerEvent(BetterPlayerEventType.pipStart));
         return;
       }
-      if (Platform.isIOS) {
+      if (isIOS) {
         final RenderBox? renderBox = betterPlayerGlobalKey.currentContext!.findRenderObject() as RenderBox?;
         if (renderBox == null) {
           BetterPlayerUtils.log(

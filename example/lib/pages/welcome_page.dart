@@ -31,6 +31,7 @@ import 'package:better_player_example/pages/reusable_video_list/reusable_video_l
 import 'package:better_player_example/pages/rotation_and_fit_page.dart';
 import 'package:better_player_example/pages/subtitles_page.dart';
 import 'package:better_player_example/pages/video_list/video_list_page.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -45,10 +46,13 @@ class WelcomePage extends StatefulWidget {
 class _WelcomePageState extends State<WelcomePage> {
   @override
   void initState() {
-    unawaited(_saveAssetSubtitleToFile());
-    unawaited(_saveAssetVideoToFile());
-    unawaited(_saveAssetEncryptVideoToFile());
-    unawaited(_saveLogoToFile());
+    // The web has no file system.
+    if (!kIsWeb) {
+      unawaited(_saveAssetSubtitleToFile());
+      unawaited(_saveAssetVideoToFile());
+      unawaited(_saveAssetEncryptVideoToFile());
+      unawaited(_saveLogoToFile());
+    }
     super.initState();
   }
 
@@ -148,12 +152,15 @@ class _WelcomePageState extends State<WelcomePage> {
     _buildExampleElementWidget('Controls always visible', () {
       unawaited(_navigateToPage(const ControlsAlwaysVisiblePage()));
     }),
-    _buildExampleElementWidget('DRM', () {
-      unawaited(_navigateToPage(const DrmPage()));
-    }),
-    _buildExampleElementWidget('ClearKey DRM', () {
-      unawaited(_navigateToPage(const ClearKeyPage()));
-    }),
+    // DRM works on Android and iOS only.
+    if (!kIsWeb && defaultTargetPlatform != TargetPlatform.macOS) ...[
+      _buildExampleElementWidget('DRM', () {
+        unawaited(_navigateToPage(const DrmPage()));
+      }),
+      _buildExampleElementWidget('ClearKey DRM', () {
+        unawaited(_navigateToPage(const ClearKeyPage()));
+      }),
+    ],
     _buildExampleElementWidget('DASH', () {
       unawaited(_navigateToPage(const DashPage()));
     }),

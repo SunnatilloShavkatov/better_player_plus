@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:better_player_plus/better_player_plus.dart';
@@ -7,8 +6,10 @@ import 'package:better_player_plus/src/configuration/better_player_controller_ev
 import 'package:better_player_plus/src/controls/better_player_cupertino_controls.dart';
 import 'package:better_player_plus/src/controls/better_player_material_controls.dart';
 import 'package:better_player_plus/src/core/better_player_utils.dart';
+import 'package:better_player_plus/src/io/platform_io.dart';
 import 'package:better_player_plus/src/subtitles/better_player_subtitles_drawer.dart';
 import 'package:better_player_plus/src/video_player/video_player.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BetterPlayerWithControls extends StatefulWidget {
@@ -146,7 +147,7 @@ class _BetterPlayerWithControlsState extends State<BetterPlayerWithControls> {
     if (controlsConfiguration.showControls) {
       BetterPlayerTheme? playerTheme = controlsConfiguration.playerTheme;
       if (playerTheme == null) {
-        if (Platform.isAndroid) {
+        if (isAndroid || kIsWeb) {
           playerTheme = BetterPlayerTheme.material;
         } else {
           playerTheme = BetterPlayerTheme.cupertino;
@@ -268,7 +269,7 @@ class _BetterPlayerVideoFitWidgetState extends State<_BetterPlayerVideoFitWidget
       }
 
       if (event == BetterPlayerControllerEvent.setFit) {
-        if (Platform.isIOS) {
+        if (isIOS) {
           _applyBoxFitOnIOS(widget.betterPlayerController.getFit());
         }
       }
@@ -306,7 +307,7 @@ class _BetterPlayerVideoFitWidgetState extends State<_BetterPlayerVideoFitWidget
     }
     _pendingGravity = gravity;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !Platform.isIOS) {
+      if (!mounted || !isIOS) {
         _pendingGravity = null;
         return;
       }
@@ -320,7 +321,7 @@ class _BetterPlayerVideoFitWidgetState extends State<_BetterPlayerVideoFitWidget
     if (_initialized && _started) {
       // iOS platform views (UiKitView) don't play well with Clip/Transform/FittedBox.
       // Apply BoxFit as native video gravity on iOS instead.
-      if (Platform.isIOS) {
+      if (isIOS) {
         _scheduleBoxFitApplyOnIOS(widget.boxFit);
         return SizedBox.expand(child: VideoPlayer(controller));
       }

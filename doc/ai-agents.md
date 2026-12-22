@@ -1,7 +1,7 @@
 ## AI agent quick reference
 
 Compact, copy-paste-safe reference for coding agents (Claude Code, Cursor, Codex, Copilot, ...).
-Source of truth is the code under `lib/`; every snippet here compiles against `better_player_plus` 2.3.0.
+Source of truth is the code under `lib/`; every snippet here compiles against `better_player_plus` 2.4.0.
 
 ### Facts
 

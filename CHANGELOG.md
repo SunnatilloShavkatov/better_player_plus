@@ -1,3 +1,16 @@
+## 2.4.0
+
+**Features**
+
+* Web support: MP4 and HLS (with hls.js, or natively in Safari), quality and audio tracks, subtitles, fullscreen, Picture in Picture. No DRM, DASH, caching or notification controls
+* macOS support (12.0+, Swift Package Manager): MP4 and HLS with AVPlayer. No DRM, DASH, caching, notification controls or Picture in Picture
+
+**Fixes**
+
+* The controls no longer throw `Cannot add new events after calling close` when their hide animation ends after the controller is disposed
+* HLS/DASH playlist and subtitle downloads with an HTTP error status are reported as errors, their body is no longer parsed
+* The log of a failed playlist download no longer contains the query of the URL
+
 ## 2.3.0
 
 **Fixes**

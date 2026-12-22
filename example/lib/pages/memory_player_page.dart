@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'dart:io';
-
 import 'package:better_player_example/constants.dart';
-import 'package:better_player_example/utils.dart';
 import 'package:better_player_plus/better_player_plus.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MemoryPlayerPage extends StatefulWidget {
@@ -30,10 +28,8 @@ class _MemoryPlayerPageState extends State<MemoryPlayerPage> {
   }
 
   Future<void> _setupDataSource() async {
-    final filePath = await Utils.getFileUrl(Constants.fileTestVideoUrl);
-    final File file = File(filePath);
-
-    final List<int> bytes = file.readAsBytesSync().buffer.asUint8List();
+    final ByteData asset = await rootBundle.load('assets/${Constants.fileTestVideoUrl}');
+    final List<int> bytes = Uint8List.sublistView(asset);
     final BetterPlayerDataSource dataSource = BetterPlayerDataSource.memory(bytes, videoExtension: 'mp4');
     await _betterPlayerController.setupDataSource(dataSource);
   }
@@ -48,7 +44,7 @@ class _MemoryPlayerPageState extends State<MemoryPlayerPage> {
           padding: EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             'Memory player with plays video from bytes list. In this example '
-            'file bytes are read to list and then used in player.',
+            'asset bytes are read to list and then used in player.',
             style: TextStyle(fontSize: 16),
           ),
         ),

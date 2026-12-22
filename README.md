@@ -2,10 +2,10 @@
 
 [![Pub](https://img.shields.io/pub/v/better_player_plus.svg)](https://pub.dev/packages/better_player_plus)
 [![License](https://img.shields.io/github/license/SunnatilloShavkatov/better_player_plus.svg?style=flat)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios-blue.svg)](https://flutter.dev)
+[![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios%20%7C%20macos%20%7C%20web-blue.svg)](https://flutter.dev)
 
 Advanced video player for Flutter, based on `video_player` and inspired by Chewie and Better Player.
-Android uses AndroidX Media3 (ExoPlayer), iOS uses AVPlayer.
+Android uses AndroidX Media3 (ExoPlayer), iOS and macOS use AVPlayer, the web uses the `<video>` element.
 
 Maintained by [SunnatilloShavkatov](https://github.com/SunnatilloShavkatov). This repository is a fork of
 [jhomlala/betterplayer](https://github.com/jhomlala/betterplayer) and is developed independently:
@@ -40,6 +40,20 @@ all issues, pull requests and releases for `better_player_plus` belong here.
 | Dart / Flutter | `>=3.13.0` / `>=3.47.0` |
 | Android | `minSdk 24`, `compileSdk 36`, Java 17 |
 | iOS | 15.0+, Swift Package Manager only (no CocoaPods) |
+| macOS | 12.0+, Swift Package Manager only (no CocoaPods) |
+| Web | HLS outside Safari needs [hls.js](doc/install.md) in `web/index.html` |
+
+## Platform support
+
+| Feature | Android | iOS | macOS | Web |
+|---|---|---|---|---|
+| MP4, HLS | ✅ | ✅ | ✅ | ✅ |
+| DASH | ✅ | ❌ | ❌ | ❌ |
+| Caching | ✅ | ✅ | ❌ | browser cache |
+| Notification controls | ✅ | ✅ | ❌ | ❌ |
+| Picture-in-Picture | ✅ | ✅ | ❌ | ✅ (browser API) |
+| DRM | ✅ | ✅ | ❌ | ❌ |
+| HTTP headers | ✅ | ✅ | ✅ | HLS with hls.js |
 
 ## Install
 
@@ -52,7 +66,7 @@ flutter config --enable-swift-package-manager
 import 'package:better_player_plus/better_player_plus.dart';
 ```
 
-Full native setup (Android, iOS, optional features): [`doc/install.md`](doc/install.md).
+Full setup (Android, iOS, macOS, web, optional features): [`doc/install.md`](doc/install.md).
 
 ## Quick start
 

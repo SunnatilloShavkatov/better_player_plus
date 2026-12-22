@@ -444,5 +444,13 @@ void main() {
       expect(controllerEvents, contains(BetterPlayerControllerEvent.changedTrack));
       await subscription.cancel();
     });
+
+    test('controls visibility can be changed after dispose', () {
+      final BetterPlayerController controller = BetterPlayerTestUtils.setupBetterPlayerMockController()
+        ..dispose(forceDispose: true);
+
+      expect(() => controller.setControlsVisibility(isVisible: false), returnsNormally);
+      expect(() => controller.setControlsEnabled(enabled: false), returnsNormally);
+    });
   });
 }
