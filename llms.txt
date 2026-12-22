@@ -3,7 +3,7 @@
 > `better_player_plus` is an advanced video player for Flutter: Material and Cupertino controls, HLS/DASH/MP4 with
 > quality, audio and subtitle tracks, playlists, video lists, caching, notification controls, Picture in Picture and
 > DRM (token, Widevine, FairPlay, ClearKey). Android uses AndroidX Media3 (ExoPlayer), iOS uses AVPlayer.
-> Version 2.2.2, Flutter >=3.47.0, Dart >=3.13.0, Apache-2.0.
+> Version 2.3.0, Flutter >=3.47.0, Dart >=3.13.0, Apache-2.0.
 
 This file is for AI coding agents that add `better_player_plus` to an app. To change the package itself, read
 `AGENTS.md` in the repository instead.

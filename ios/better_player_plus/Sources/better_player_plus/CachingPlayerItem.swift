@@ -4,299 +4,274 @@ import Foundation
 import AVFoundation
 
 fileprivate extension URL {
-    
+
     func withScheme(_ scheme: String) -> URL? {
         var components = URLComponents(url: self, resolvingAgainstBaseURL: false)
         components?.scheme = scheme
         return components?.url
     }
-    
+
 }
 
-@objc protocol CachingPlayerItemDelegate {
-    
-    /// Is called when the media file is fully downloaded.
-    @objc optional func playerItem(_ playerItem: CachingPlayerItem, didFinishDownloadingData data: Data)
-    
-    /// Is called every time a new portion of data is received.
-    @objc optional func playerItem(_ playerItem: CachingPlayerItem, didDownloadBytesSoFar bytesDownloaded: Int, outOf bytesExpected: Int)
-    
-    /// Is called after initial prebuffering is finished, means
-    /// we are ready to play.
-    @objc optional func playerItemReadyToPlay(_ playerItem: CachingPlayerItem)
-    
-    /// Is called when the data being downloaded did not arrive in time to
-    /// continue playback.
-    @objc optional func playerItemPlaybackStalled(_ playerItem: CachingPlayerItem)
-    
+/// All methods are called on the main thread.
+protocol CachingPlayerItemDelegate: AnyObject {
+
+    /// Is called when the media file is fully downloaded. `file` is temporary: move it to keep it.
+    func playerItem(_ playerItem: CachingPlayerItem, didFinishDownloadingTo file: URL)
+
     /// Is called on downloading error.
-    @objc optional func playerItem(_ playerItem: CachingPlayerItem, downloadingFailedWith error: Error)
-    
+    func playerItem(_ playerItem: CachingPlayerItem, downloadingFailedWith error: Error)
+
 }
 
-open class CachingPlayerItem: AVPlayerItem {
-    
-    class ResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelegate, URLSessionDelegate, URLSessionDataDelegate, URLSessionTaskDelegate {
-        
-        var playingFromData = false
-        var mimeType: String? // is required when playing from Data
-        var session: URLSession?
-        var headers: Dictionary<NSObject,AnyObject>?
-        var mediaData: Data?
-        var response: URLResponse?
-        var httpError: Error?
-        var pendingRequests = Set<AVAssetResourceLoadingRequest>()
-        weak var owner: CachingPlayerItem?
-        
-        func resourceLoader(_ resourceLoader: AVAssetResourceLoader, shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
-            if playingFromData {
-                // Nothing to load.
-            } else if session == nil {
-                // If we're playing from a url, we need to download the file.
-                // We start loading the file on first request only.
-                guard let initialUrl = owner?.url else {
-                    fatalError("internal inconsistency")
-                }
-                startDataRequest( url: initialUrl)
-            }
-            pendingRequests.insert(loadingRequest)
-            processPendingRequests()
-            return true
-        }
-        
-        func startDataRequest(url: URL) {
-            let configuration = URLSessionConfiguration.default
-            configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-            // Deliver URLSession callbacks on main, the same queue as the resource loader,
-            // so pendingRequests and mediaData are never mutated from two threads.
-            session = URLSession(configuration: configuration, delegate: self, delegateQueue: OperationQueue.main)
-            var request = URLRequest(url: url)
-            request.httpMethod = "GET"
-            let headersString = self.headers as? [String:AnyObject]
-            if let unwrappedDict = headersString {
-                for (headerKey,headerValue) in  unwrappedDict{
-                    guard let headerValueString = headerValue as? String
-                    else {
-                        continue
-                    }
-                    request.setValue(headerValueString, forHTTPHeaderField: headerKey)
-                    
-                }
-            }
-            session?.dataTask(with: request).resume()
-        }
-        
-        func resourceLoader(_ resourceLoader: AVAssetResourceLoader, didCancel loadingRequest: AVAssetResourceLoadingRequest) {
-            pendingRequests.remove(loadingRequest)
-        }
-        
-        // MARK: URLSession delegate
-        
-        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-            mediaData?.append(data)
-            processPendingRequests()
-            owner?.delegate?.playerItem?(owner!, didDownloadBytesSoFar: mediaData!.count, outOf: Int(dataTask.countOfBytesExpectedToReceive))
-        }
-        
-        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-            // An error body (403, 404, 5xx) must not be played or cached as the video.
-            if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
-                httpError = NSError(
-                    domain: NSURLErrorDomain,
-                    code: NSURLErrorBadServerResponse,
-                    userInfo: [NSLocalizedDescriptionKey: "HTTP status \(httpResponse.statusCode)"]
-                )
-                completionHandler(.cancel)
-                return
-            }
-            completionHandler(Foundation.URLSession.ResponseDisposition.allow)
-            mediaData = Data()
-            self.response = response
-            processPendingRequests()
-        }
-        
-        func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            if let errorUnwrapped = httpError ?? error {
-                pendingRequests.forEach { $0.finishLoading(with: errorUnwrapped) }
-                pendingRequests.removeAll()
-                if let owner = owner {
-                    owner.delegate?.playerItem?(owner, downloadingFailedWith: errorUnwrapped)
-                }
-                return
-            }
-            processPendingRequests()
-            owner?.delegate?.playerItem?(owner!, didFinishDownloadingData: mediaData!)
-        }
-        
-        // MARK: -
-        
-        func processPendingRequests() {
-            
-            // get all fullfilled requests
-            let requestsFulfilled = Set<AVAssetResourceLoadingRequest>(pendingRequests.compactMap {
-                self.fillInContentInformationRequest($0.contentInformationRequest)
-                if self.haveEnoughDataToFulfillRequest($0.dataRequest!) {
-                    $0.finishLoading()
-                    return $0
-                }
-                return nil
-            })
-        
-            // remove fulfilled requests from pending requests
-            _ = requestsFulfilled.map { self.pendingRequests.remove($0) }
+/// Plays a remote file while downloading it. The data goes to a temporary file and is read back
+/// in small parts, so the size of the video does not matter for the memory use.
+final class CachingPlayerItem: AVPlayerItem {
 
-        }
-        
-        func fillInContentInformationRequest(_ contentInformationRequest: AVAssetResourceLoadingContentInformationRequest?) {
-            
-            // if we play from Data we make no url requests, therefore we have no responses, so we need to fill in contentInformationRequest manually
-            if playingFromData {
-                contentInformationRequest?.contentType = self.mimeType
-                contentInformationRequest?.contentLength = Int64(mediaData!.count)
-                contentInformationRequest?.isByteRangeAccessSupported = true
-                return
-            }
-            
-            guard let responseUnwrapped = response else {
-                // have no response from the server yet
-                return
-            }
-            
-            contentInformationRequest?.contentType = responseUnwrapped.mimeType
-            contentInformationRequest?.contentLength = responseUnwrapped.expectedContentLength
-            contentInformationRequest?.isByteRangeAccessSupported = true
-            
-        }
-        
-        func haveEnoughDataToFulfillRequest(_ dataRequest: AVAssetResourceLoadingDataRequest) -> Bool {
-            
-            let requestedOffset = Int(dataRequest.requestedOffset)
-            let requestedLength = dataRequest.requestedLength
-            let currentOffset = Int(dataRequest.currentOffset)
-            
-            guard let songDataUnwrapped = mediaData,
-                songDataUnwrapped.count > currentOffset else {
-                // Don't have any data at all for this request.
-                return false
-            }
-            
-            let bytesToRespond = min(songDataUnwrapped.count - currentOffset, requestedLength)
-            let dataToRespond = songDataUnwrapped.subdata(in: Range(uncheckedBounds: (currentOffset, currentOffset + bytesToRespond)))
-            dataRequest.respond(with: dataToRespond)
-            
-            return songDataUnwrapped.count >= requestedLength + requestedOffset
-            
-        }
-        
-        deinit {
-            session?.invalidateAndCancel()
-        }
-        
-    }
-    
-    fileprivate let resourceLoaderDelegate = ResourceLoaderDelegate()
     let url: URL
-    var cacheKey: String? = nil
-    fileprivate let initialScheme: String?
-    fileprivate var customFileExtension: String?
-    
+    let cacheKey: String?
+
+    /// Extension of the file in the cache, `nil` when the video can't be cached.
+    var cacheFileExtension: String?
+
     weak var delegate: CachingPlayerItemDelegate?
-    
-    ///Starts current download.
-    open func download() {
-        if resourceLoaderDelegate.session == nil {
-            resourceLoaderDelegate.startDataRequest(url: url)
-        }
-    }
-    ///Stops current download.
-    open func stopDownload(){
-        resourceLoaderDelegate.session?.invalidateAndCancel()
-    }
-    
-    private let cachingPlayerItemScheme = "cachingPlayerItemScheme"
-    
-    /// Is used for playing remote files.
-    convenience init(url: URL, cacheKey: String?, headers: Dictionary<NSObject,AnyObject>) {
-        self.init(url: url, customFileExtension: nil, cacheKey: cacheKey, headers: headers)
-    }
-    
-    /// Override/append custom file extension to URL path.
-    /// This is required for the player to work correctly with the intended file type.
-    init(url: URL, customFileExtension: String?, cacheKey: String?, headers: Dictionary<NSObject,AnyObject>) {
-        self.cacheKey = cacheKey
-        self.url = url
-        self.resourceLoaderDelegate.headers = headers
-        
-        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-            let scheme = components.scheme,
-            var urlWithCustomScheme = url.withScheme(cachingPlayerItemScheme) else {
+
+    private let loader: ResourceLoader
+
+    init(url: URL, cacheKey: String?, headers: Dictionary<NSObject,AnyObject>) {
+        guard let assetUrl = url.withScheme("cachingPlayerItemScheme") else {
             fatalError("Urls without a scheme are not supported")
         }
-        self.initialScheme = scheme
+        self.url = url
+        self.cacheKey = cacheKey
+        loader = ResourceLoader(url: url, headers: headers as? [String: AnyObject] ?? [:])
 
-        if let ext = customFileExtension {
-            urlWithCustomScheme.deletePathExtension()
-            urlWithCustomScheme.appendPathExtension(ext)
-            self.customFileExtension = ext
-        }
-        
-        let asset = AVURLAsset(url: urlWithCustomScheme)
-        asset.resourceLoader.setDelegate(resourceLoaderDelegate, queue: DispatchQueue.main)
+        let asset = AVURLAsset(url: assetUrl)
+        asset.resourceLoader.setDelegate(loader, queue: loader.queue)
         super.init(asset: asset, automaticallyLoadedAssetKeys: nil)
-        
-        resourceLoaderDelegate.owner = self
-        
-        addObserver(self, forKeyPath: "status", options: NSKeyValueObservingOptions.new, context: nil)
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(playbackStalledHandler), name:NSNotification.Name.AVPlayerItemPlaybackStalled, object: self)
-    }
-    
-    /// Is used for playing from Data.
-    init(data: Data, mimeType: String, fileExtension: String) {
-        
-        guard let fakeUrl = URL(string: cachingPlayerItemScheme + "://whatever/file.\(fileExtension)") else {
-            fatalError("internal inconsistency")
+
+        loader.onFinish = { [weak self] result in
+            guard let self = self else { return }
+            switch result {
+            case .success(let file):
+                self.delegate?.playerItem(self, didFinishDownloadingTo: file)
+            case .failure(let error):
+                self.delegate?.playerItem(self, downloadingFailedWith: error)
+            }
         }
-        
-        self.url = fakeUrl
-        self.initialScheme = nil
-        
-        resourceLoaderDelegate.mediaData = data
-        resourceLoaderDelegate.playingFromData = true
-        resourceLoaderDelegate.mimeType = mimeType
-        
-        let asset = AVURLAsset(url: fakeUrl)
-        asset.resourceLoader.setDelegate(resourceLoaderDelegate, queue: DispatchQueue.main)
-        super.init(asset: asset, automaticallyLoadedAssetKeys: nil)
-        resourceLoaderDelegate.owner = self
-        
-        addObserver(self, forKeyPath: "status", options: NSKeyValueObservingOptions.new, context: nil)
-        
-        NotificationCenter.default.addObserver(self, selector: #selector(playbackStalledHandler), name:NSNotification.Name.AVPlayerItemPlaybackStalled, object: self)
-    }
-    
-    // MARK: KVO
-    
-    override open func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
-        delegate?.playerItemReadyToPlay?(self)
-    }
-    
-    // MARK: Notification hanlers
-    
-    @objc func playbackStalledHandler() {
-        delegate?.playerItemPlaybackStalled?(self)
     }
 
-    // MARK: -
-    
-    override init(asset: AVAsset, automaticallyLoadedAssetKeys: [String]?) {
-        fatalError("not implemented")
+    /// Starts the download before playback asks for it.
+    func download() {
+        loader.queue.async { [loader] in loader.startDownload() }
     }
-    
+
+    func stopDownload() {
+        loader.queue.async { [loader] in loader.cancel() }
+    }
+
     deinit {
-        NotificationCenter.default.removeObserver(self)
-        removeObserver(self, forKeyPath: "status")
-        resourceLoaderDelegate.session?.invalidateAndCancel()
+        // The session keeps the loader alive until it is invalidated.
+        loader.queue.async { [loader] in loader.cancel() }
     }
-    
+
+}
+
+/// Apart from `init` and `onFinish`, everything here runs on `queue`.
+private final class ResourceLoader: NSObject, AVAssetResourceLoaderDelegate, URLSessionDataDelegate {
+
+    private static let chunkSize = 512 * 1024
+    private static let chunkInterval = DispatchTimeInterval.milliseconds(10)
+
+    let queue = DispatchQueue(label: "better_player_plus.CachingPlayerItem")
+
+    /// Set once before the loader is used. Called on the main thread.
+    var onFinish: ((Result<URL, Error>) -> Void)?
+
+    private let url: URL
+    private let headers: [String: AnyObject]
+    private let file = FileManager.default.temporaryDirectory
+        .appendingPathComponent("better_player_\(UUID().uuidString).download")
+
+    private var session: URLSession?
+    private var response: URLResponse?
+    private var writeHandle: FileHandle?
+    private var readHandle: FileHandle?
+    private var downloadedBytes: Int64 = 0
+    private var isDownloaded = false
+    private var failure: Error?
+    private var pendingRequests = [AVAssetResourceLoadingRequest]()
+    private var isServeScheduled = false
+
+    init(url: URL, headers: [String: AnyObject]) {
+        self.url = url
+        self.headers = headers
+    }
+
+    deinit {
+        // Does nothing when the file was moved to the cache.
+        try? FileManager.default.removeItem(at: file)
+    }
+
+    // MARK: Download
+
+    func startDownload() {
+        guard session == nil, failure == nil else { return }
+        let configuration = URLSessionConfiguration.default
+        configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        configuration.urlCache = nil
+        let operationQueue = OperationQueue()
+        operationQueue.maxConcurrentOperationCount = 1
+        operationQueue.underlyingQueue = queue
+        let session = URLSession(configuration: configuration, delegate: self, delegateQueue: operationQueue)
+        self.session = session
+
+        var request = URLRequest(url: url)
+        for (name, value) in headers {
+            if let value = value as? String {
+                request.setValue(value, forHTTPHeaderField: name)
+            }
+        }
+        session.dataTask(with: request).resume()
+    }
+
+    func cancel() {
+        guard !isDownloaded, failure == nil else { return }
+        fail(with: URLError(.cancelled), notify: false)
+    }
+
+    private func fail(with error: Error, notify: Bool = true) {
+        guard failure == nil else { return }
+        failure = error
+        session?.invalidateAndCancel()
+        pendingRequests.forEach { $0.finishLoading(with: error) }
+        pendingRequests.removeAll()
+        if notify {
+            finish(.failure(error))
+        }
+    }
+
+    private func finish(_ result: Result<URL, Error>) {
+        // Holds the loader, and with it the temporary file, until the delegate has moved the file.
+        DispatchQueue.main.async { self.onFinish?(result) }
+    }
+
+    // MARK: URLSession delegate
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse, completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
+        // An error body (403, 404, 5xx) must not be played or cached as the video.
+        if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
+            completionHandler(.cancel)
+            fail(with: NSError(
+                domain: NSURLErrorDomain,
+                code: NSURLErrorBadServerResponse,
+                userInfo: [NSLocalizedDescriptionKey: "HTTP status \(httpResponse.statusCode)"]
+            ))
+            return
+        }
+        do {
+            try Data().write(to: file)
+            writeHandle = try FileHandle(forWritingTo: file)
+            readHandle = try FileHandle(forReadingFrom: file)
+        } catch {
+            completionHandler(.cancel)
+            fail(with: error)
+            return
+        }
+        self.response = response
+        completionHandler(.allow)
+        servePendingRequests()
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard failure == nil else { return }
+        do {
+            try writeHandle?.write(contentsOf: data)
+        } catch {
+            // Most likely the disk is full.
+            fail(with: error)
+            return
+        }
+        downloadedBytes += Int64(data.count)
+        servePendingRequests()
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        guard failure == nil else { return }
+        if let error = error {
+            fail(with: error)
+            return
+        }
+        isDownloaded = true
+        try? writeHandle?.close()
+        writeHandle = nil
+        session.finishTasksAndInvalidate()
+        servePendingRequests()
+        finish(.success(file))
+    }
+
+    // MARK: Resource loader delegate
+
+    func resourceLoader(_ resourceLoader: AVAssetResourceLoader, shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest) -> Bool {
+        guard failure == nil else { return false }
+        startDownload()
+        pendingRequests.append(loadingRequest)
+        servePendingRequests()
+        return true
+    }
+
+    func resourceLoader(_ resourceLoader: AVAssetResourceLoader, didCancel loadingRequest: AVAssetResourceLoadingRequest) {
+        pendingRequests.removeAll { $0 === loadingRequest }
+    }
+
+    // MARK: Serving
+
+    /// Gives every pending request at most one chunk. The pause before the next one lets AVPlayer
+    /// cancel a request once it has buffered enough, instead of getting the whole file at once.
+    private func servePendingRequests() {
+        guard !isServeScheduled, let response = response else { return }
+        var hasMoreData = false
+        do {
+            pendingRequests = try pendingRequests.filter { request in
+                if let information = request.contentInformationRequest {
+                    information.contentType = response.mimeType
+                    information.contentLength = response.expectedContentLength
+                    information.isByteRangeAccessSupported = true
+                }
+                guard let dataRequest = request.dataRequest else {
+                    request.finishLoading()
+                    return false
+                }
+                let end = dataRequest.requestedOffset + Int64(dataRequest.requestedLength)
+                let available = min(end, downloadedBytes) - dataRequest.currentOffset
+                if available > 0, let readHandle = readHandle {
+                    try readHandle.seek(toOffset: UInt64(dataRequest.currentOffset))
+                    let count = Int(min(available, Int64(Self.chunkSize)))
+                    if let data = try readHandle.read(upToCount: count) {
+                        dataRequest.respond(with: data)
+                    }
+                }
+                if dataRequest.currentOffset >= end || (isDownloaded && dataRequest.currentOffset >= downloadedBytes) {
+                    request.finishLoading()
+                    return false
+                }
+                if dataRequest.currentOffset < downloadedBytes {
+                    hasMoreData = true
+                }
+                return true
+            }
+        } catch {
+            fail(with: error)
+            return
+        }
+        if hasMoreData {
+            isServeScheduled = true
+            queue.asyncAfter(deadline: .now() + Self.chunkInterval) { [weak self] in
+                guard let self = self else { return }
+                self.isServeScheduled = false
+                self.servePendingRequests()
+            }
+        }
+    }
+
 }

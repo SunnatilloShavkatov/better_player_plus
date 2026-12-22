@@ -185,6 +185,9 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     }
   }
 
+  static const Duration _positionUpdateInterval = Duration(milliseconds: 300);
+  static const int _absolutePositionRetryTicks = 10;
+
   final BetterPlayerBufferingConfiguration bufferingConfiguration;
 
   final StreamController<VideoEvent> videoEventStreamController = StreamController.broadcast();
@@ -480,26 +483,40 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
         return;
       }
       _timer?.cancel();
-      _timer = Timer.periodic(const Duration(milliseconds: 300), (Timer timer) async {
-        if (_isDisposed) {
-          return;
-        }
-        final Duration? newPosition = await position;
-        final DateTime? newAbsolutePosition = await absolutePosition;
-        if (_isDisposed) {
-          return;
-        }
-        _updatePosition(newPosition, absolutePosition: newAbsolutePosition);
-        if (_seekPosition != null && newPosition != null) {
-          final difference = newPosition.inMilliseconds - _seekPosition!.inMilliseconds;
-          if (difference > 0) {
-            _seekPosition = null;
-          }
-        }
-      });
+      _startPositionTimer();
     } else {
       await _videoPlayerPlatform.pause(_textureId);
     }
+  }
+
+  /// Polls the position while the video is playing.
+  void _startPositionTimer() {
+    bool isUpdating = false;
+    int tick = 0;
+    _timer = Timer.periodic(_positionUpdateInterval, (Timer timer) async {
+      // A slow platform answer must not let the ticks pile up.
+      if (_isDisposed || isUpdating) {
+        return;
+      }
+      isUpdating = true;
+      try {
+        // Only streams with a program date time have an absolute position. For the others ask rarely.
+        final bool updateAbsolutePosition = value.absolutePosition != null || tick % _absolutePositionRetryTicks == 0;
+        tick++;
+        final Duration? newPosition = await position;
+        final DateTime? newAbsolutePosition = updateAbsolutePosition ? await absolutePosition : null;
+        // Paused, seeked or disposed in the meantime: this position is outdated.
+        if (_isDisposed || !timer.isActive) {
+          return;
+        }
+        _updatePosition(newPosition, absolutePosition: newAbsolutePosition);
+        if (_seekPosition != null && newPosition != null && newPosition > _seekPosition!) {
+          _seekPosition = null;
+        }
+      } finally {
+        isUpdating = false;
+      }
+    });
   }
 
   Future<void> _applyVolume() async {
@@ -620,9 +637,13 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   }
 
   void _updatePosition(Duration? position, {DateTime? absolutePosition}) {
-    value = value.copyWith(position: _seekPosition ?? position);
-    if (_seekPosition == null) {
-      value = value.copyWith(absolutePosition: absolutePosition);
+    final VideoPlayerValue newValue = value.copyWith(
+      position: _seekPosition ?? position,
+      absolutePosition: _seekPosition == null ? absolutePosition : null,
+    );
+    // Every new value rebuilds the controls and the subtitles: skip it when nothing changed.
+    if (newValue.position != value.position || newValue.absolutePosition != value.absolutePosition) {
+      value = newValue;
     }
   }
 

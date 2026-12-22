@@ -7,7 +7,7 @@
 - **Dart Plugin (`lib/`)**: Public API, player controllers (`BetterPlayerController`), configuration objects, UI components, subtitles, and notification listeners.
 - **Android Plugin (`android/`)**:
   - Namespace: `uz.plugin.better_player_plus`
-  - Engine: AndroidX Media3 (`1.11.0`)
+  - Engine: AndroidX Media3 (`1.11.2`)
   - Target/Compile SDK: `compileSdk = 36`, `minSdk = 24`
   - Compatibility: Java 17 (`sourceCompatibility` & `targetCompatibility = JavaVersion.VERSION_17`, `JvmTarget.JVM_17`)
   - AGP Compatibility: Supports both AGP < 9 (conditional KGP plugin) and AGP 9.0+ (Built-in Kotlin).
@@ -15,7 +15,7 @@
   - Engine: Native AVPlayer, AVPlayerViewController, AVPlayerItem
   - Written in: Swift (`ios/better_player_plus/Sources/better_player_plus/`)
   - Swift Package Manager only (no CocoaPods): `ios/better_player_plus/Package.swift`
-  - Third-party: `Cache` 6.x (`"6.0.0"..<"7.0.0"`)
+  - Cache: progressive videos are downloaded to plain files (`VideoFileStorage`), never held in memory; no remote Swift packages
 - **Example App (`example/`)**:
   - Showcase application demonstrating player configurations, playlists, caching, and custom controls.
 

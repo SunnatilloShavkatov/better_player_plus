@@ -89,6 +89,7 @@ internal class BetterPlayer(
     private val trackSelector: DefaultTrackSelector = DefaultTrackSelector(context)
     private val loadControl: LoadControl
     private var isInitialized = false
+    private var isPlayWhenReadySetByPlugin = false
     private var key: String? = null
     private var playerNotificationManager: PlayerNotificationManager? = null
     private var refreshHandler: Handler? = null
@@ -499,6 +500,8 @@ internal class BetterPlayer(
                         event["event"] = "completed"
                         event["key"] = key
                         eventSink.success(event)
+                        // Otherwise a later seek would start playback on its own.
+                        pause()
                     }
 
                     Player.STATE_IDLE -> {
@@ -509,14 +512,18 @@ internal class BetterPlayer(
 
             override fun onPlayerError(error: PlaybackException) {
                 eventSink.error("VideoError", "Video player had error $error", "")
+                pause()
             }
 
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
                 // Catches play/pause state changes triggered natively (e.g. the
                 // media notification's PlayerNotificationManager controls the
                 // ExoPlayer instance directly), which otherwise never reach Dart.
+                // Do not use onIsPlayingChanged: it also fires on rebuffering, and
+                // Dart answers "pause" with pause(), so playback never resumed.
+                if (isPlayWhenReadySetByPlugin) return
                 val event: MutableMap<String, Any> = HashMap()
-                event["event"] = if (isPlaying) "play" else "pause"
+                event["event"] = if (playWhenReady) "play" else "pause"
                 eventSink.success(event)
             }
         })
@@ -549,11 +556,22 @@ internal class BetterPlayer(
     }
 
     fun play() {
-        exoPlayer?.playWhenReady = true
+        setPlayWhenReady(true)
     }
 
     fun pause() {
-        exoPlayer?.playWhenReady = false
+        setPlayWhenReady(false)
+    }
+
+    // Dart already knows about the changes it asked for. Echoing them back could make
+    // a quick play/pause sequence bounce between Dart and the player.
+    private fun setPlayWhenReady(playWhenReady: Boolean) {
+        isPlayWhenReadySetByPlugin = true
+        try {
+            exoPlayer?.playWhenReady = playWhenReady
+        } finally {
+            isPlayWhenReadySetByPlugin = false
+        }
     }
 
     fun setLooping(value: Boolean) {

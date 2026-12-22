@@ -1,3 +1,19 @@
+## 2.3.0
+
+**Fixes**
+
+* Android: playback resumes after rebuffering; the plugin no longer pauses the player when the buffer runs empty
+* iOS: a cached (`useCache`) video is downloaded to a file and played from it instead of being kept in memory. Videos cached by earlier versions are downloaded again
+
+**Performance**
+
+* While playing, the position is requested without overlapping calls, listeners are notified at most once per update and only when the position changed, and the absolute position is requested rarely for streams without one
+
+**Maintenance**
+
+* Upgraded Android Media3 dependencies from 1.11.1 to 1.11.2
+* iOS: removed the `Cache` Swift package dependency
+
 ## 2.2.2
 
 **Documentation**

@@ -9,11 +9,11 @@ if (agpMajor < 9) {
 }
 
 group = "uz.plugin.better_player_plus"
-version = "2.2.2"
+version = "2.3.0"
 
 val lifecycleVersion = "2.9.4"
 val annotationVersion = "1.9.1"
-val media3Version = "1.11.1"
+val media3Version = "1.11.2"
 val workVersion = "2.10.5"
 
 buildscript {

@@ -6,7 +6,7 @@ paths:
 # Android Rules for better_player_plus
 
 1. **AndroidX Media3**:
-   - Use AndroidX Media3 (`1.11.0`) artifacts (`media3-exoplayer`, `media3-exoplayer-hls`, `media3-exoplayer-dash`, `media3-datasource`, `media3-ui`).
+   - Use AndroidX Media3 (`1.11.2`) artifacts (`media3-exoplayer`, `media3-exoplayer-hls`, `media3-exoplayer-dash`, `media3-datasource`, `media3-ui`).
    - Do NOT add legacy ExoPlayer (`com.google.android.exoplayer2`) dependencies.
    - Do NOT add unused heavy modules (e.g. Cronet) unless explicitly requested.
 

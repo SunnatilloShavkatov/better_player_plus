@@ -13,8 +13,6 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        // Pinned to 6.x: the code uses the Storage initializer without fileManager.
-        .package(url: "https://github.com/hyperoslo/Cache.git", "6.0.0"..<"7.0.0"),
     ],
     targets: [
         .target(
@@ -34,7 +32,6 @@ let package = Package(
             name: "better_player_plus",
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
-                .product(name: "Cache", package: "Cache"),
                 .target(name: "GCDWebServer"),
                 .target(name: "PINCache"),
                 .target(name: "HLSCachingReverseProxyServer"),

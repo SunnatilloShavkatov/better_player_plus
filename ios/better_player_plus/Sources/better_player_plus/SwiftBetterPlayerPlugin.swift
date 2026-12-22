@@ -396,7 +396,7 @@ extension BetterPlayerPlugin {
         if let urlArg = urlArg, let url = URL(string: urlArg) {
             if cacheManager.isPreCacheSupported(url: url, videoExtension: videoExtension) {
                 cacheManager.setMaxCacheSize(maxCacheSize)
-                cacheManager.preCacheURL(url, cacheKey: cacheKey, videoExtension: videoExtension, withHeaders: headers as NSDictionary as! [NSObject: AnyObject]) { _ in }
+                cacheManager.preCacheURL(url, cacheKey: cacheKey, videoExtension: videoExtension, withHeaders: headers as NSDictionary as! [NSObject: AnyObject])
             } else {
                 NSLog("Pre cache is not supported for given data source.")
             }
@@ -409,7 +409,7 @@ extension BetterPlayerPlugin {
         let videoExtension = argsMap["videoExtension"] as? String
         if let urlArg = urlArg, let url = URL(string: urlArg) {
             if cacheManager.isPreCacheSupported(url: url, videoExtension: videoExtension) {
-                cacheManager.stopPreCache(url, cacheKey: cacheKey) { _ in }
+                cacheManager.stopPreCache(url, cacheKey: cacheKey)
             } else {
                 NSLog("Stop pre cache is not supported for given data source.")
             }

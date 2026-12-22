@@ -1,34 +1,14 @@
 import AVKit
-import Cache
 
 @objc public class CacheManager: NSObject {
 
-    // We store the last pre-cached CachingPlayerItem objects to be able to play even if the download
-    // has not finished.
-    var _preCachedURLs = Dictionary<String, CachingPlayerItem>()
+    // Running pre-cache downloads, so that playback can take over one that has not finished.
+    private var preCacheItems = [String: CachingPlayerItem]()
 
-    var completionHandler: ((_ success:Bool) -> Void)? = nil
+    private var maxCacheSize: UInt64 = 100 * 1024 * 1024
 
-    var diskConfig = DiskConfig(name: "BetterPlayerCache", expiry: .date(Date().addingTimeInterval(3600*24*30)),
-                                maxSize: 100*1024*1024)
-    
-    // Flag whether the CachingPlayerItem was already cached.
-    var _existsInStorage: Bool = false
-    
-    let memoryConfig = MemoryConfig(
-      // Expiry date that will be applied by default for every added object
-      // if it's not overridden in the `setObject(forKey:expiry:)` method
-      expiry: .never,
-      // The maximum number of objects in memory the cache should hold
-      countLimit: 0,
-      // The maximum total cost that the cache can hold before it starts evicting objects, 0 for no limit
-      totalCostLimit: 0
-    )
-    
-    lazy var storage: Cache.Storage<String,Data>? = {
-        return try? Cache.Storage<String,Data>(diskConfig: diskConfig, memoryConfig: memoryConfig, transformer: TransformerFactory.forCodable(ofType: Data.self))
-    }()
-    
+    // Created on first use, so that the first configured cache size applies.
+    private lazy var storage = VideoFileStorage(maxSize: maxCacheSize)
 
     ///Setups cache server for HLS streams
     @available(*, deprecated, message: "No setup is required for iOS HLS playback.")
@@ -38,46 +18,26 @@ import Cache
     }
     
     @objc public func setMaxCacheSize(_ maxCacheSize: NSNumber?){
-        if let unsigned = maxCacheSize {
-            let _maxCacheSize = unsigned.uintValue
-            diskConfig = DiskConfig(name: "BetterPlayerCache", expiry: .date(Date().addingTimeInterval(3600*24*30)), maxSize: _maxCacheSize)
-        }        
+        if let maxCacheSize = maxCacheSize {
+            self.maxCacheSize = maxCacheSize.uint64Value
+        }
     }
 
     // MARK: - Logic
-    @objc public func preCacheURL(_ url: URL, cacheKey: String?, videoExtension: String?, withHeaders headers: Dictionary<NSObject,AnyObject>, completionHandler: ((_ success:Bool) -> Void)?) {
-        self.completionHandler = completionHandler
-        
-        let _key: String = cacheKey ?? url.absoluteString
-        // Make sure the item is not already being downloaded
-        if self._preCachedURLs[_key] == nil {            
-            if let item = self.getCachingPlayerItem(url, cacheKey: _key, videoExtension: videoExtension, headers: headers){
-                if !self._existsInStorage {
-                    self._preCachedURLs[_key] = item
-                    item.download()
-                } else {
-                    self.completionHandler?(true)
-                }
-            } else {
-                self.completionHandler?(false)
-            }
-        } else {
-            self.completionHandler?(true)
-        }
+    @objc public func preCacheURL(_ url: URL, cacheKey: String?, videoExtension: String?, withHeaders headers: Dictionary<NSObject,AnyObject>) {
+        let key = cacheKey ?? url.absoluteString
+        // Nothing to do when the item is already being downloaded or is cached.
+        guard url.scheme != nil, preCacheItems[key] == nil,
+              cachedFile(for: url, key: key, videoExtension: videoExtension) == nil else { return }
+        let item = makeCachingPlayerItem(url, key: key, videoExtension: videoExtension, headers: headers)
+        preCacheItems[key] = item
+        item.download()
     }
-    
-    @objc public func stopPreCache(_ url: URL, cacheKey: String?, completionHandler: ((_ success:Bool) -> Void)?){
-        let _key: String = cacheKey ?? url.absoluteString
-        if self._preCachedURLs[_key] != nil {
-            let playerItem = self._preCachedURLs[_key]!
-            playerItem.stopDownload()
-            self._preCachedURLs.removeValue(forKey: _key)
-            self.completionHandler?(true)
-            return
-        }
-        self.completionHandler?(false)
+
+    @objc public func stopPreCache(_ url: URL, cacheKey: String?){
+        preCacheItems.removeValue(forKey: cacheKey ?? url.absoluteString)?.stopDownload()
     }
-    
+
     ///Gets caching player item for normal playback.
     @objc public func getCachingPlayerItemForNormalPlayback(_ url: URL, cacheKey: String?, videoExtension: String?, headers: Dictionary<NSObject,AnyObject>) -> AVPlayerItem? {
         let mimeTypeResult = getMimeType(url:url, explicitVideoExtension: videoExtension)
@@ -99,45 +59,46 @@ import Cache
     }
     
 
-    // Get a CachingPlayerItem either from the network if it's not cached or from the cache.
-    @objc public func getCachingPlayerItem(_ url: URL, cacheKey: String?,videoExtension: String?, headers: Dictionary<NSObject,AnyObject>) -> CachingPlayerItem? {
+    // Get a player item that plays the cached file, or downloads the video to the cache while playing.
+    private func getCachingPlayerItem(_ url: URL, cacheKey: String?, videoExtension: String?, headers: Dictionary<NSObject,AnyObject>) -> AVPlayerItem? {
         // CachingPlayerItem needs a scheme to rewrite; without one the caller falls back to AVPlayerItem.
         guard url.scheme != nil else { return nil }
-        let playerItem: CachingPlayerItem
-        let _key: String = cacheKey ?? url.absoluteString
-        // Fetch ongoing pre-cached url if it exists
-        if self._preCachedURLs[_key] != nil {
-            playerItem = self._preCachedURLs[_key]!
-            self._preCachedURLs.removeValue(forKey: _key)
-        } else {
-            // Trying to retrieve a track from cache syncronously
-            let data = try? storage?.object(forKey: _key)
-            if data != nil {
-                // The file is cached.
-                self._existsInStorage = true
-                let mimeTypeResult = getMimeType(url:url, explicitVideoExtension: videoExtension)
-                if (mimeTypeResult.1.isEmpty){
-                    NSLog("Cache error: couldn't find mime type for url: \(url.absoluteURL). For this URL cache didn't work and video will be played without cache.")
-                    playerItem = CachingPlayerItem(url: url, cacheKey: _key, headers: headers)
-                } else {
-                    playerItem = CachingPlayerItem(data: data!, mimeType: mimeTypeResult.1, fileExtension: mimeTypeResult.0)
-                }
-            } else {
-                // The file is not cached.
-                playerItem = CachingPlayerItem(url: url, cacheKey: _key, headers: headers)
-                self._existsInStorage = false
-            }
+        let key = cacheKey ?? url.absoluteString
+        if let item = preCacheItems.removeValue(forKey: key) {
+            return item
         }
-        playerItem.delegate = self
-        return playerItem
+        if let file = cachedFile(for: url, key: key, videoExtension: videoExtension) {
+            // AVPlayer reads a local file in parts, so it never has to fit in memory.
+            return AVPlayerItem(url: file)
+        }
+        return makeCachingPlayerItem(url, key: key, videoExtension: videoExtension, headers: headers)
     }
-    
+
+    private func makeCachingPlayerItem(_ url: URL, key: String, videoExtension: String?, headers: Dictionary<NSObject,AnyObject>) -> CachingPlayerItem {
+        let item = CachingPlayerItem(url: url, cacheKey: key, headers: headers)
+        item.cacheFileExtension = cacheFileExtension(for: url, videoExtension: videoExtension)
+        item.delegate = self
+        return item
+    }
+
+    private func cachedFile(for url: URL, key: String, videoExtension: String?) -> URL? {
+        guard let fileExtension = cacheFileExtension(for: url, videoExtension: videoExtension) else { return nil }
+        return storage.file(forKey: key, fileExtension: fileExtension)
+    }
+
+    // AVPlayer recognizes a local file by its extension, so a video of unknown type is not cached.
+    private func cacheFileExtension(for url: URL, videoExtension: String?) -> String? {
+        let mimeTypeResult = getMimeType(url: url, explicitVideoExtension: videoExtension)
+        return mimeTypeResult.1.isEmpty ? nil : mimeTypeResult.0
+    }
+
     // Remove all objects
     @objc public func clearCache(){
-        try? storage?.removeAll()
-        self._preCachedURLs = Dictionary<String,CachingPlayerItem>()
+        storage.removeAll()
+        preCacheItems.values.forEach { $0.stopDownload() }
+        preCacheItems.removeAll()
     }
-    
+
     private func getMimeType(url: URL, explicitVideoExtension: String?) -> (String,String){
         var videoExtension = url.pathExtension
         if (explicitVideoExtension != nil){
@@ -207,22 +168,24 @@ import Cache
 
 // MARK: - CachingPlayerItemDelegate
 extension CacheManager: CachingPlayerItemDelegate {
-    func playerItem(_ playerItem: CachingPlayerItem, didFinishDownloadingData data: Data) {
-        // A track is downloaded. Saving it to the cache asynchronously.
-        storage?.async.setObject(data, forKey: playerItem.cacheKey ?? playerItem.url.absoluteString, completion: { _ in })
-        self.completionHandler?(true)
+    func playerItem(_ playerItem: CachingPlayerItem, didFinishDownloadingTo file: URL) {
+        let key = playerItem.cacheKey ?? playerItem.url.absoluteString
+        if let fileExtension = playerItem.cacheFileExtension {
+            storage.store(file, forKey: key, fileExtension: fileExtension)
+        }
+        removePreCacheItem(playerItem, key: key)
     }
 
-     func playerItem(_ playerItem: CachingPlayerItem, didDownloadBytesSoFar bytesDownloaded: Int, outOf bytesExpected: Int){
-        /// Is called every time a new portion of data is received.
-        let percentage = Double(bytesDownloaded)/Double(bytesExpected)*100.0
-        let str = String(format: "%.1f%%", percentage)
-        //NSLog("Downloading... %@", str)
+    func playerItem(_ playerItem: CachingPlayerItem, downloadingFailedWith error: Error) {
+        let nsError = error as NSError
+        // The full error contains the URL, which may carry an access token.
+        NSLog("Error when downloading the video to the cache: %@ %ld", nsError.domain, nsError.code)
+        removePreCacheItem(playerItem, key: playerItem.cacheKey ?? playerItem.url.absoluteString)
     }
 
-    func playerItem(_ playerItem: CachingPlayerItem, downloadingFailedWith error: Error){
-        /// Is called on downloading error.
-        NSLog("Error when downloading the file %@", error as NSError);
-        self.completionHandler?(false)
+    private func removePreCacheItem(_ playerItem: CachingPlayerItem, key: String) {
+        if preCacheItems[key] === playerItem {
+            preCacheItems.removeValue(forKey: key)
+        }
     }
 }
