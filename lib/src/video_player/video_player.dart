@@ -4,9 +4,9 @@
 
 // Dart imports:
 import 'dart:async';
-import 'dart:io';
 
 import 'package:better_player_plus/src/configuration/better_player_buffering_configuration.dart';
+import 'package:better_player_plus/src/io/platform_io.dart';
 import 'package:better_player_plus/src/video_player/video_player_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -374,7 +374,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
   }) => _setDataSource(
     DataSource(
       sourceType: DataSourceType.file,
-      uri: 'file://${file.path}',
+      uri: fileUri(file.path),
       showNotification: showNotification,
       title: title,
       author: author,
@@ -462,7 +462,7 @@ class VideoPlayerController extends ValueNotifier<VideoPlayerValue> {
     if (!_created || _isDisposed) {
       return;
     }
-    if (Platform.isIOS) {
+    if (isIOS) {
       await _videoPlayerPlatform.setAspectRatio(_textureId, value.aspectRatioIOS);
     }
   }

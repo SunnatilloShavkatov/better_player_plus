@@ -1,8 +1,6 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:better_player_plus/better_player_plus.dart';
 import 'package:better_player_plus/src/core/better_player_utils.dart';
+import 'package:better_player_plus/src/io/platform_io.dart';
 import 'package:better_player_plus/src/subtitles/better_player_subtitle.dart';
 
 class BetterPlayerSubtitlesFactory {
@@ -43,30 +41,17 @@ class BetterPlayerSubtitlesFactory {
   }
 
   static Future<List<BetterPlayerSubtitle>> _parseSubtitlesFromNetwork(BetterPlayerSubtitlesSource source) async {
-    try {
-      final client = HttpClient();
-      final List<BetterPlayerSubtitle> subtitles = [];
-      for (final String? url in source.urls!) {
-        final request = await client.getUrl(Uri.parse(url!));
-        source.headers?.keys.forEach((key) {
-          final value = source.headers![key];
-          if (value != null) {
-            request.headers.add(key, value);
-          }
-        });
-        final response = await request.close();
-        final data = await response.transform(const Utf8Decoder()).join();
-        final cacheList = _parseString(data);
-        subtitles.addAll(cacheList);
+    final List<BetterPlayerSubtitle> subtitles = [];
+    for (final String? url in source.urls ?? const <String?>[]) {
+      // A segment that fails must not drop the others.
+      try {
+        subtitles.addAll(_parseString(await fetchString(url!, headers: source.headers)));
+      } on Exception catch (exception) {
+        BetterPlayerUtils.log('Failed to read subtitles from network: $exception');
       }
-      client.close();
-
-      BetterPlayerUtils.log('Parsed total subtitles: ${subtitles.length}');
-      return subtitles;
-    } on Exception catch (exception) {
-      BetterPlayerUtils.log('Failed to read subtitles from network: $exception');
     }
-    return [];
+    BetterPlayerUtils.log('Parsed total subtitles: ${subtitles.length}');
+    return subtitles;
   }
 
   static List<BetterPlayerSubtitle> _parseSubtitlesFromMemory(BetterPlayerSubtitlesSource source) {

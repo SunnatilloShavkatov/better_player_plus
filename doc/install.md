@@ -1,6 +1,6 @@
 ## Install
 
-Requirements (source of truth: `pubspec.yaml`, `android/build.gradle.kts`, `ios/better_player_plus/Package.swift`):
+Requirements (source of truth: `pubspec.yaml`, `android/build.gradle.kts`, `ios/better_player_plus/Package.swift`, `macos/better_player_plus/Package.swift`):
 
 | Item | Value |
 |---|---|
@@ -8,6 +8,8 @@ Requirements (source of truth: `pubspec.yaml`, `android/build.gradle.kts`, `ios/
 | Flutter | `>=3.47.0` |
 | Android | `minSdk 24`, `compileSdk 36`, Java 17, AndroidX Media3 |
 | iOS | 15.0 or newer, Swift Package Manager only (no CocoaPods) |
+| macOS | 12.0 or newer, Swift Package Manager only (no CocoaPods) |
+| Web | hls.js for HLS outside Safari |
 
 ### 1. Add the dependency
 
@@ -19,7 +21,7 @@ or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  better_player_plus: ^2.3.0
+  better_player_plus: ^2.4.0
 ```
 
 ### 2. Import
@@ -51,7 +53,38 @@ flutter config --enable-swift-package-manager
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
-### 5. Optional iOS: fullscreen rotation
+### 5. macOS
+
+* Deployment target: **macOS 12.0** or newer, Swift Package Manager enabled as for iOS.
+* A sandboxed app needs network access in `macos/Runner/DebugProfile.entitlements` and `Release.entitlements`:
+
+```xml
+<key>com.apple.security.network.client</key>
+<true/>
+```
+
+* Not supported: DRM, DASH, caching, notification controls, Picture in Picture.
+
+### 6. Web
+
+* Only Safari plays HLS by itself. For the other browsers add [hls.js](https://github.com/video-dev/hls.js) to the
+  `<head>` of `web/index.html`. The plugin does not load it. Keep the version pinned with its `integrity` hash, or host
+  the file yourself:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"
+        integrity="sha256-maQwL8IULTbCIas0qIoIBO/h9GcLRCDajipxL0932Fo="
+        crossorigin="anonymous"></script>
+```
+
+* HLS playlists, segments and subtitles from another origin need CORS headers on the server.
+* Browsers block autoplay with sound until the user interacts with the page. Start muted (`setVolume(0)`) or after a tap.
+* HTTP headers are sent only for HLS played by hls.js. They go to every playlist, segment and key URL of the stream, so
+  do not use secret headers with a stream that points to hosts you do not trust.
+* `BetterPlayerDataSource.file` takes a URL, there is no file system.
+* Not supported: DRM, DASH, `useCache`, notification controls.
+
+### 7. Optional iOS: fullscreen rotation
 
 Add to `Info.plist` so fullscreen can rotate to landscape:
 
@@ -64,7 +97,7 @@ Add to `Info.plist` so fullscreen can rotate to landscape:
 </array>
 ```
 
-### 6. Optional features that need native setup
+### 8. Optional features that need native setup
 
 | Feature | Setup |
 |---|---|

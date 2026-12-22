@@ -16,6 +16,8 @@
   - Written in: Swift (`ios/better_player_plus/Sources/better_player_plus/`)
   - Swift Package Manager only (no CocoaPods): `ios/better_player_plus/Package.swift`
   - Cache: progressive videos are downloaded to plain files (`VideoFileStorage`), never held in memory; no remote Swift packages
+- **macOS Plugin (`macos/`)**: AVPlayer frames through `AVPlayerItemVideoOutput` into a Flutter texture, macOS 12.0+, Swift Package Manager only. No DRM, cache, notifications or PiP.
+- **Web Plugin (`lib/better_player_plus_web.dart`, `lib/src/web/`)**: `<video>` element, HLS through the app's hls.js. Code outside `lib/src/web/` must not import `dart:io` directly; use `lib/src/io/platform_io.dart`.
 - **Example App (`example/`)**:
   - Showcase application demonstrating player configurations, playlists, caching, and custom controls.
 
@@ -76,6 +78,9 @@ dart format .
 
 # Run tests
 flutter test
+
+# Run the web player tests
+flutter test --platform chrome test/web
 
 # Run example app
 cd example && flutter run

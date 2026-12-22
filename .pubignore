@@ -80,6 +80,8 @@ doc/
 .claude/
 example/android/
 example/ios/
+example/macos/
+example/web/
 example/assets/
 **/build/
 **/.DS_Store
