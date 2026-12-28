@@ -65,7 +65,8 @@ class WebVideoPlayerPlatform extends VideoPlayerPlatform {
   Stream<VideoEvent> videoEventsFor(int? textureId) => _player(textureId).events;
 
   @override
-  Future<void> setLooping(int? textureId, {required bool looping}) async => _player(textureId).setLooping(looping);
+  Future<void> setLooping(int? textureId, {required bool looping}) async =>
+      _player(textureId).setLooping(looping: looping);
 
   @override
   Future<void> play(int? textureId) async => _player(textureId).play();

@@ -21,7 +21,7 @@ or in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  better_player_plus: ^2.4.0
+  better_player_plus: ^2.4.1
 ```
 
 ### 2. Import

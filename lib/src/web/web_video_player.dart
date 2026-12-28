@@ -325,9 +325,7 @@ class WebVideoPlayer {
     _video.pause();
   }
 
-  // Mirrors the platform interface.
-  // ignore: avoid_positional_boolean_parameters
-  void setLooping(bool looping) {
+  void setLooping({required bool looping}) {
     _looping = looping;
     _video.loop = looping;
   }

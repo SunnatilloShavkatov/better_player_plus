@@ -1,3 +1,9 @@
+## 2.4.1
+
+**Maintenance**
+
+* Web: removed a lint ignore comment that newer Dart versions report as unnecessary
+
 ## 2.4.0
 
 **Features**
