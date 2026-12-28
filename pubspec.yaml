@@ -2,7 +2,7 @@ name: better_player_plus
 version: 2.4.1
 homepage: https://github.com/SunnatilloShavkatov/better_player_plus
 documentation: https://github.com/SunnatilloShavkatov/better_player_plus
-description: "Advanced video player based on video_player and Chewie. It's solves many typical use cases and it's easy to run."
+description: "Advanced video player for Flutter: HLS, DASH, DRM, subtitles, Picture in Picture, caching and playlists on Android, iOS, macOS and web."
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

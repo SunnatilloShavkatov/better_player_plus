@@ -5,8 +5,8 @@ Source of truth is the code under `lib/`; every snippet here compiles against `b
 
 ### Facts
 
-* Package: `better_player_plus`. Repository: `github.com/SunnatilloShavkatov/better_player_plus` (maintained by SunnatilloShavkatov; a fork of `jhomlala/betterplayer`, so upstream docs and issues do not apply). One import: `package:better_player_plus/better_player_plus.dart`.
-* Platforms: Android (AndroidX Media3) and iOS (AVPlayer). No web, no desktop.
+* Package: `better_player_plus`. Repository: `github.com/SunnatilloShavkatov/better_player_plus` (maintained by SunnatilloShavkatov). It is not the `better_player` package, whose docs and issues do not apply. One import: `package:better_player_plus/better_player_plus.dart`.
+* Platforms: Android (AndroidX Media3), iOS and macOS (AVPlayer), web (`<video>`). No Windows, no Linux. macOS and web have no DRM, cache, notifications or DASH.
 * Requirements: Dart `>=3.13.0`, Flutter `>=3.47.0`, Android `minSdk 24` / `compileSdk 36`, iOS 15.0+, Swift Package Manager only (no CocoaPods).
 * Boolean parameters of controller methods are **named and required**, not positional.
 * Do not import from `package:better_player_plus/src/...`; only the main library is public.

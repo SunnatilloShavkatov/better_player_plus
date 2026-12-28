@@ -1,7 +1,7 @@
 name: better_player_example
 version: 1.0.0+1
 publish_to: "none"
-description: "Better Player example usage app."
+description: "Better Player Plus example usage app."
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

@@ -1,10 +1,8 @@
 # Better Player Plus
 
 `better_player_plus` is an advanced video player for Flutter, maintained by
-[SunnatilloShavkatov](https://github.com/SunnatilloShavkatov/better_player_plus). It is a fork of the original
-[Better Player](https://github.com/jhomlala/betterplayer), which itself continues
-[Chewie](https://github.com/brianegan/chewie). This fork is actively maintained, uses AndroidX Media3
-on Android and AVPlayer on iOS, and is published on pub.dev as
+[SunnatilloShavkatov](https://github.com/SunnatilloShavkatov/better_player_plus). It uses AndroidX Media3
+on Android, AVPlayer on iOS and macOS and the `<video>` element on the web, and is published on pub.dev as
 [`better_player_plus`](https://pub.dev/packages/better_player_plus).
 
 ## Features

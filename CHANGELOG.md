@@ -3,6 +3,8 @@
 **Maintenance**
 
 * Web: removed a lint ignore comment that newer Dart versions report as unnecessary
+* iOS: renamed the internal platform view type to `uz.plugin.better_player_plus/player_view`
+* Updated the package description, README and docs
 
 ## 2.4.0
 

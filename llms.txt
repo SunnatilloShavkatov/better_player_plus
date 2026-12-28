@@ -19,8 +19,7 @@ This file is for AI coding agents that add `better_player_plus` to an app. To ch
 
 - Package: `better_player_plus`. One import: `import 'package:better_player_plus/better_player_plus.dart';`
   Never import `package:better_player_plus/src/...`.
-- It is NOT `better_player` (jhomlala/betterplayer, unmaintained). This is an independently maintained fork: upstream
-  docs, issues and APIs do not apply. Never add both packages.
+- It is NOT the `better_player` package: the docs, issues and APIs of that package do not apply. Never add both.
 - Platforms: Android, iOS, macOS and web. No Windows, no Linux.
 - macOS and web have no DRM (the source fails with `unsupported_drm`), no `useCache`, no notification controls and no
   DASH. macOS has no Picture in Picture.

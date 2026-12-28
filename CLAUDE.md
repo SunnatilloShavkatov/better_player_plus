@@ -1,6 +1,6 @@
 # CLAUDE.md — better_player_plus
 
-`better_player_plus` is an advanced video player plugin for Flutter based on `video_player` and inspired by Chewie and Better Player. It supports caching, DRM, HLS, DASH, subtitles, notification controls, Picture-in-Picture (PiP), background playback, and custom playlists.
+`better_player_plus` is an advanced video player plugin for Flutter. It supports caching, DRM, HLS, DASH, subtitles, notification controls, Picture-in-Picture (PiP), background playback, and custom playlists.
 
 ## 🏗 Project Architecture
 

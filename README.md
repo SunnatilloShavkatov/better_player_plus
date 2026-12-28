@@ -4,12 +4,10 @@
 [![License](https://img.shields.io/github/license/SunnatilloShavkatov/better_player_plus.svg?style=flat)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-android%20%7C%20ios%20%7C%20macos%20%7C%20web-blue.svg)](https://flutter.dev)
 
-Advanced video player for Flutter, based on `video_player` and inspired by Chewie and Better Player.
+Advanced video player for Flutter.
 Android uses AndroidX Media3 (ExoPlayer), iOS and macOS use AVPlayer, the web uses the `<video>` element.
 
-Maintained by [SunnatilloShavkatov](https://github.com/SunnatilloShavkatov). This repository is a fork of
-[jhomlala/betterplayer](https://github.com/jhomlala/betterplayer) and is developed independently:
-all issues, pull requests and releases for `better_player_plus` belong here.
+Maintained by [SunnatilloShavkatov](https://github.com/SunnatilloShavkatov).
 
 <table>
   <tr>
@@ -147,8 +145,3 @@ between versions; check the changelog before upgrading.
 ## License
 
 Apache 2.0, see [`LICENSE`](LICENSE).
-
-## Credits
-
-Fork of the original [Better Player](https://github.com/jhomlala/betterplayer) by Jakub Homlala, which builds on
-[Chewie](https://github.com/brianegan/chewie). Thanks to all contributors of those projects.
